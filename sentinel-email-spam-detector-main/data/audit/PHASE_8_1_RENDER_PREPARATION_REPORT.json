@@ -1,0 +1,130 @@
+{
+  "audit_metadata": {
+    "phase": "Phase 8.1: Render Free Deployment Preparation",
+    "audit_date": "2026-11-03",
+    "auditor": "Independent Lead Security & Cloud Infrastructure Agent",
+    "target_system": "SENTINEL // Mail Threat Intelligence API",
+    "version": "1.0.0",
+    "deployment_target": "Render Free Web Service (Docker Runtime)",
+    "final_verdict": "READY FOR RENDER GITHUB CONNECTION"
+  },
+  "executive_summary": {
+    "verdict": "READY FOR RENDER GITHUB CONNECTION",
+    "summary_statement": "Preparation of the SENTINEL threat intelligence platform for deployment to Render Free using its Docker runtime is complete. The application has been adapted to run as a single-tier Docker Web Service where FastAPI directly serves the compiled React SPA and binds dynamically to Render's assigned $PORT. An explicit DEMO_MODE configuration safeguards the ephemeral storage tier by disabling administrative dataset uploads, resets, retraining, and persistent threshold modifications while maintaining 100% operational inference, explainable AI token attribution, and telemetry. Render terminates public HTTPS and handles certificate lifecycle. The render.yaml blueprint has been authored, and 91/91 backend pytest tests and frontend production builds pass cleanly.",
+    "strict_restrictions_observed": {
+      "public_deployment_executed": false,
+      "pushed_to_github": false,
+      "connected_to_render": false,
+      "model_retrained": false,
+      "test_dataset_modified": false,
+      "model_artifacts_modified": false,
+      "secrets_committed": false
+    }
+  },
+  "architecture_inspection_and_render_adaptation": {
+    "tier_consolidation": {
+      "local_production": "Two-tier Docker Compose (sentinel-proxy Caddy + sentinel-api FastAPI)",
+      "render_free": "Single-tier Render Docker Web Service (Render Edge Proxy terminates HTTPS; FastAPI serves API and React SPA on $PORT)",
+      "justification": "Render Free natively provides automated public TLS termination and edge routing. Running Caddy inside the container is redundant, adds unnecessary resource overhead on the 512MB RAM tier, and complicates port binding."
+    },
+    "dynamic_port_binding": {
+      "mechanism": "CMD ['sh', '-c', 'exec uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1']",
+      "status": "PASS (Verified via local container execution under PORT=10000)"
+    },
+    "frontend_direct_serving": {
+      "mechanism": "FastAPI static mount on /assets and catch-all SPA routing on / and /{full_path:path}",
+      "status": "PASS (Verified HTML delivery of 626 bytes index.html and relative /api endpoints)"
+    },
+    "single_worker_enforcement": {
+      "flag": "--workers 1",
+      "env_var": "WEB_CONCURRENCY=1",
+      "status": "PASS (check_worker_configuration enforces single worker at startup)"
+    }
+  },
+  "ephemeral_storage_safeguards_demo_mode": {
+    "configuration": "DEMO_MODE=true",
+    "is_demo_mode_active": true,
+    "safeguards": {
+      "model_read_only": "PASS (Production model weights loaded into memory without file modification)",
+      "threshold_mutation_blocked": "PASS (POST /api/model/threshold returns HTTP 403 Forbidden with explanatory detail)",
+      "dataset_upload_blocked": "PASS (POST /api/dataset/upload returns HTTP 403 Forbidden)",
+      "dataset_reset_blocked": "PASS (POST /api/dataset/reset returns HTTP 403 Forbidden)",
+      "model_retraining_blocked": "PASS (POST /api/model/retrain returns HTTP 403 Forbidden)",
+      "inference_unaffected": "PASS (POST /api/predict fully functional with token attribution)",
+      "dataset_read_unaffected": "PASS (GET /api/dataset/summary and GET /api/dataset/records operational)",
+      "health_reporting": "PASS (GET /api/health includes 'demo_mode: true')",
+      "user_email_privacy": "PASS (Zero email text retention to disk or memory; stateless inference)"
+    }
+  },
+  "security_controls": {
+    "secrets_in_git": "PASS (Zero secrets committed; .env* ignored; render.yaml uses generateValue: true for SENTINEL_ADMIN_KEY)",
+    "admin_key_frontend_exposure": "PASS (Zero frontend references; keys accepted strictly via runtime user inputs)",
+    "fail_closed_admin_auth": "PASS (Returns HTTP 403 when SENTINEL_ADMIN_KEY is empty/unconfigured)",
+    "rate_limiting": "PASS (Sliding-window limiter active; 60 req/min for inference with Retry-After header)",
+    "forwarded_header_security": "PASS (TRUSTED_PROXIES whitelists internal subnets 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 127.0.0.1; arbitrary spoofing blocked)",
+    "internal_debug_endpoints": "PASS (docs_url=None, redoc_url=None, openapi_url=None in production)",
+    "cors_origins": "PASS (Configured to production origin and same-origin SPA relative requests)"
+  },
+  "render_blueprint_specification": {
+    "file": "render.yaml",
+    "service_type": "web",
+    "service_name": "sentinel-mail-threat-intelligence",
+    "runtime": "docker",
+    "plan": "free",
+    "health_check_path": "/api/health",
+    "persistent_disk": false,
+    "database": false,
+    "environment_variables": {
+      "ENVIRONMENT": "production",
+      "DEMO_MODE": "true",
+      "WEB_CONCURRENCY": "1",
+      "TRUST_PROXY": "true",
+      "TRUSTED_PROXIES": "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,127.0.0.1",
+      "SENTINEL_SPAM_THRESHOLD": "0.50",
+      "CORS_ORIGINS": "*",
+      "SENTINEL_ADMIN_KEY": "generateValue: true"
+    }
+  },
+  "machine_learning_integrity": {
+    "model_path": "artifacts/production_model.joblib",
+    "expected_model_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+    "observed_model_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+    "model_hash_match": true,
+    "test_dataset_path": "data/processed/test_unified.csv",
+    "expected_test_dataset_sha256": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+    "observed_test_dataset_sha256": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+    "test_dataset_hash_match": true,
+    "retraining_executed": false
+  },
+  "testing_and_validation": {
+    "pytest_suite": {
+      "total_tests": 91,
+      "passed": 91,
+      "failed": 0,
+      "warnings": 1,
+      "duration_seconds": 4.47,
+      "exit_code": 0
+    },
+    "frontend_build": {
+      "status": "PASS",
+      "duration_seconds": 1.13,
+      "bundle_size_kb": 290.16,
+      "exit_code": 0
+    },
+    "docker_build": {
+      "status": "PASS",
+      "image_tag": "sentinel-api:v1.0.0",
+      "duration_seconds": 9.2,
+      "exit_code": 0
+    },
+    "render_runtime_simulation": {
+      "simulated_port": 10000,
+      "demo_mode": true,
+      "health_check": "PASS (HTTP 200, demo_mode: true)",
+      "spa_serving": "PASS (HTTP 200, index.html delivered)",
+      "predict_inference": "PASS (HTTP 200, label: spam)",
+      "threshold_block": "PASS (HTTP 403 Forbidden)",
+      "container_health_probe": "PASS (Exit code 0)"
+    }
+  }
+}

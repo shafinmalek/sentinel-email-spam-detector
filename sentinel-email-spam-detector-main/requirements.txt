@@ -1,0 +1,16 @@
+# SENTINEL Production Dependency Manifest (Pinned Versions)
+# Core Production Serving: FastAPI + Uvicorn + Scikit-Learn
+fastapi==0.162.0
+uvicorn==0.54.0
+scikit-learn==1.9.1
+pandas==3.1.0
+numpy==2.5.4
+joblib==1.6.0
+python-multipart==0.0.32
+httpx==0.28.1
+pydantic==2.14.1
+pytest==9.2.0
+
+# Optional Legacy Fallback Interface:
+# To run the legacy standalone app.py, install:
+# streamlit==1.66.1

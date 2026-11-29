@@ -1,0 +1,173 @@
+{
+  "audit_metadata": {
+    "audit_phase": "Phase 4: Security, Reliability & Release Audit",
+    "timestamp": "2026-10-31T11:16:30+05:30",
+    "auditor": "SENTINEL Lead Security & Validation Engineer",
+    "scope": "FastAPI Backend, React/Vite Frontend, Model Serving Pipeline, Deployment Configuration",
+    "mode": "Read-Only Non-Destructive Inspection",
+    "deployment_verdict": "CONDITIONAL_APPROVAL_BLOCKED_FOR_PUBLIC_DEPLOYMENT"
+  },
+  "summary_counts": {
+    "critical": 3,
+    "high": 3,
+    "medium": 4,
+    "low": 3,
+    "total_findings": 13
+  },
+  "verdict": {
+    "status": "BLOCKED_FOR_PUBLIC_DEPLOYMENT",
+    "internal_staging_status": "APPROVED",
+    "rationale": "The application architecture, model serving layer, and inference engine are stable, thread-safe, and performant (2.70 ms model latency, 100% concurrency pass rate, verified SHA-256 integrity). However, public deployment is strictly blocked due to unauthenticated model retraining, unauthenticated dataset upload/poisoning, unauthenticated threshold manipulation, and lack of rate limiting."
+  },
+  "model_integrity": {
+    "candidate_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+    "production_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+    "manifest_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+    "sha256_match": true,
+    "model_size_bytes": 262880,
+    "corrupted_artifact_fallback": "VERIFIED_PASS (Falls back to baseline Naive Bayes with logged error)",
+    "threshold_persistence": "IN_MEMORY_ONLY (Resets to default 0.50 / env var on reboot)",
+    "direct_binary_upload_possible": false,
+    "indirect_in_memory_replacement_possible": true
+  },
+  "reliability_benchmarks": {
+    "concurrency_stress_test": {
+      "total_requests": 100,
+      "concurrent_workers": 10,
+      "success_rate_percent": 100.0,
+      "mean_latency_ms": 153.54,
+      "min_latency_ms": 71.94,
+      "max_latency_ms": 401.39
+    },
+    "edge_cases": {
+      "empty_whitespace": "PASS (is_empty=True, status 200)",
+      "boundary_50000_chars": "PASS (status 200)",
+      "oversized_50001_chars": "PASS (status 422 rejected)",
+      "malformed_json": "PASS (status 422 rejected)",
+      "non_english_russian": "PASS (status 200, label=spam)",
+      "non_english_chinese": "PASS (status 200, label=spam)",
+      "non_english_arabic": "PASS (status 200, label=spam)",
+      "emoji_heavy": "PASS (status 200, label=spam)"
+    },
+    "pii_logging_exposure": "NONE_DETECTED (Message payloads are not logged)"
+  },
+  "findings": [
+    {
+      "id": "SEC-CRIT-01",
+      "severity": "CRITICAL",
+      "category": "API Security & State Integrity",
+      "endpoint": "POST /api/model/retrain",
+      "title": "Unauthenticated Model Retraining and In-Memory State Displacement",
+      "description": "Any network client can invoke /api/model/retrain without authentication. This triggers scikit-learn model retraining on the server, consuming CPU/memory (DoS risk) and overwriting the frozen production Logistic Regression model in memory with a baseline Naive Bayes model.",
+      "remediation": "Disable retraining in production environments or restrict behind strict API key / Bearer token authentication."
+    },
+    {
+      "id": "SEC-CRIT-02",
+      "severity": "CRITICAL",
+      "category": "API Security & Data Poisoning",
+      "endpoint": "POST /api/dataset/upload",
+      "title": "Unauthenticated Dataset Upload Leading to Model Poisoning",
+      "description": "Any network client can upload an arbitrary CSV file up to 10MB without authentication. The backend immediately trains a new model on the uploaded data, allowing an attacker to poison the threat classification engine with crafted labels.",
+      "remediation": "Disable /api/dataset/upload and /api/dataset/reset in production mode or mandate role-based administrative authentication."
+    },
+    {
+      "id": "SEC-CRIT-03",
+      "severity": "CRITICAL",
+      "category": "API Security & Policy Subversion",
+      "endpoint": "POST /api/model/threshold",
+      "title": "Unauthenticated Spam Decision Threshold Manipulation",
+      "description": "Any unauthenticated client can alter the operational spam threshold (e.g. setting T=0.99 to allow phishing through, or T=0.01 to trigger denial-of-service by quarantining all legitimate mail).",
+      "remediation": "Protect POST /api/model/threshold with administrator authentication."
+    },
+    {
+      "id": "SEC-HIGH-01",
+      "severity": "HIGH",
+      "category": "Information Disclosure",
+      "endpoint": "POST /api/predict, /api/model/*, /api/dataset/*",
+      "title": "Information Leakage via Raw Exception Strings in HTTP 500 Responses",
+      "description": "Explicit HTTPException(status_code=500, detail=f'...: {str(ex)}') calls bypass FastAPI's global exception handler, leaking internal exception messages and system details to clients.",
+      "remediation": "Catch exceptions, log full details internally, and return generic client errors (e.g., detail='Inference service error')."
+    },
+    {
+      "id": "SEC-HIGH-02",
+      "severity": "HIGH",
+      "category": "Availability & Abuse Protection",
+      "endpoint": "All endpoints (specifically POST /api/predict)",
+      "title": "Complete Absence of Rate Limiting and DoS Protection",
+      "description": "No rate limiting middleware or IP throttling is active on the API. An adversary can flood /api/predict with 50,000-character payloads, exhausting server CPU during TF-IDF tokenization and regex extraction.",
+      "remediation": "Implement rate limiting middleware (e.g., slowapi or reverse proxy rate limiting: 60 req/min per IP for inference, 5 req/min for admin)."
+    },
+    {
+      "id": "SEC-HIGH-03",
+      "severity": "HIGH",
+      "category": "Deployment & Architecture",
+      "endpoint": "Service Launcher (scripts/start_services.ps1)",
+      "title": "Vite Development Server Invoked Instead of Compiled Production Build",
+      "description": "The service launcher executes 'npm run dev' (Vite dev server) rather than serving the compiled production bundle (frontend/dist/) via an optimized, hardened web server.",
+      "remediation": "Serve frontend/dist/ using a production-grade reverse proxy (Nginx, Caddy) or FastAPI StaticFiles middleware."
+    },
+    {
+      "id": "SEC-MED-01",
+      "severity": "MEDIUM",
+      "category": "Configuration & Network Security",
+      "endpoint": "CORS Middleware (backend/app/main.py)",
+      "title": "Hardcoded Localhost CORS Origins Without Environment Variable Support",
+      "description": "CORS origins are hardcoded to localhost and 127.0.0.1 on ports 5173, 3000, and 8000. In a remote or containerized deployment, valid production domains will be blocked unless code is modified.",
+      "remediation": "Configure CORS origins dynamically from an environment variable (e.g. CORS_ORIGINS)."
+    },
+    {
+      "id": "SEC-MED-02",
+      "severity": "MEDIUM",
+      "category": "Information Disclosure",
+      "endpoint": "GET /docs, GET /redoc",
+      "title": "Interactive Swagger UI and ReDoc Documentation Exposed Publicly",
+      "description": "API schema introspection and interactive testing consoles (/docs, /redoc) are enabled unconditionally in production mode.",
+      "remediation": "Disable docs_url and redoc_url when ENVIRONMENT=production."
+    },
+    {
+      "id": "SEC-MED-03",
+      "severity": "MEDIUM",
+      "category": "State Management & Persistence",
+      "endpoint": "POST /api/model/threshold",
+      "title": "Dynamic Threshold Adjustments Do Not Persist Across Server Restarts",
+      "description": "Updates made via POST /api/model/threshold are stored in-memory in PipelineState. Upon server reboot or worker restart, the threshold resets to the default (0.50) or SENTINEL_SPAM_THRESHOLD.",
+      "remediation": "Persist modified threshold values to a configuration file or persistent environment store if runtime adjustments should survive reboots."
+    },
+    {
+      "id": "SEC-MED-04",
+      "severity": "MEDIUM",
+      "category": "Supply Chain & Dependency Management",
+      "endpoint": "requirements.txt",
+      "title": "Unpinned Dependencies and Unnecessary Streamlit Package in Production",
+      "description": "Dependencies use loose `>=` version constraints, introducing supply-chain instability. Additionally, streamlit>=1.30.0 is listed in requirements.txt despite the core app migrating to FastAPI + React.",
+      "remediation": "Pin exact versions (pip freeze / requirements.lock) and separate requirements into requirements-core.txt and requirements-legacy.txt."
+    },
+    {
+      "id": "SEC-LOW-01",
+      "severity": "LOW",
+      "category": "Frontend UI Discrepancy",
+      "endpoint": "frontend/src/pages/EmailAnalyzer.tsx",
+      "title": "UI Explanatory Text Hardcodes 'Naive Bayes' Despite Logistic Regression Deployment",
+      "description": "Helper text in EmailAnalyzer.tsx states 'Inference: Real-time sublinear TF-IDF + Naive Bayes' and 'Multinomial Naive Bayes model based on lexical feature counts', causing confusion since the backend is running Logistic Regression C=2.0.",
+      "remediation": "Update UI copy to dynamically display the active engine name from api.getHealth()."
+    },
+    {
+      "id": "SEC-LOW-02",
+      "severity": "LOW",
+      "category": "Frontend Feature Gap",
+      "endpoint": "frontend/src/pages/ModelSettings.tsx",
+      "title": "Decision Threshold Configuration Not Exposed in Dashboard UI",
+      "description": "The Phase 3 /api/model/threshold endpoints are not integrated into the frontend settings panel; administrators cannot view or adjust the 0.50 / 0.60 threshold from the web interface.",
+      "remediation": "Add an administrative threshold slider to ModelSettings.tsx."
+    },
+    {
+      "id": "SEC-LOW-03",
+      "severity": "LOW",
+      "category": "Privacy & Logging",
+      "endpoint": "GET /api/dataset/records",
+      "title": "Potential PII Leakage in Access Logs via URL Query Parameters",
+      "description": "Searching for names or email addresses via GET /api/dataset/records?search=... puts the query into the URL query string, where it may be recorded in web server access logs.",
+      "remediation": "Document in security guidelines or migrate search queries to request bodies."
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "stage": "SENTINEL Phase 2 \u2014 Stage B.2: Dataset Remediation and Leakage Elimination",
+  "timestamp": "2026-10-31",
+  "dataset_summary": {
+    "total_records": 2555,
+    "train_records": 1789,
+    "val_records": 383,
+    "test_records": 383,
+    "split_proportions": {
+      "train": 70.02,
+      "val": 14.99,
+      "test": 14.99
+    },
+    "class_distribution_overall": {
+      "spam": 1275,
+      "ham": 1280
+    },
+    "class_distribution_by_split": {
+      "train": {
+        "count": 1789,
+        "spam": 893,
+        "ham": 896,
+        "groups_count": 1287
+      },
+      "val": {
+        "count": 383,
+        "spam": 191,
+        "ham": 192,
+        "groups_count": 383
+      },
+      "test": {
+        "count": 383,
+        "spam": 191,
+        "ham": 192,
+        "groups_count": 383
+      }
+    }
+  },
+  "pii_sanitizer_enhancements": {
+    "benchmark_results": {
+      "total_cases": 25,
+      "passed_cases": 25,
+      "true_positives": 27,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "dataset_rescan_audit": {
+      "total_records_processed": 2555,
+      "records_with_pii": 1,
+      "pct_records_with_pii": 0.04,
+      "redactions_by_type": {
+        "person_name": 1
+      },
+      "total_pii_elements_redacted": 1,
+      "records_updated_in_remediation": 1
+    },
+    "improvements_implemented": [
+      "Physical address regex matching street names, avenues, suites, and P.O. Boxes.",
+      "Bank routing and account number detection (ABA, ACH, IBAN).",
+      "Expanded corporate employee, badge, staff, and payroll ID regex.",
+      "Personal signature and salutation name masking on single-line boundaries."
+    ],
+    "residual_pii_evaluation": "Pattern-based sanitization successfully masked all structured personal emails, phone numbers, banking numbers, and employee credentials across external corpora. Note: Rule-based regex cannot guarantee 100% elimination of conversational names without Named Entity Recognition (NER)."
+  },
+  "near_duplicate_leakage_remediation": {
+    "template_campaign_clustering": {
+      "total_records": 2555,
+      "total_clusters": 2053,
+      "multi_item_clusters_count": 224,
+      "records_in_multi_item_clusters": 726,
+      "similarity_threshold": 0.7,
+      "high_similarity_pairs_connected": 1343,
+      "top_cluster_sizes": [
+        32,
+        20,
+        18,
+        13,
+        12,
+        11,
+        11,
+        10,
+        10,
+        8
+      ]
+    },
+    "partitioning_method": "Group-aware stratified multi-objective deficit balancing",
+    "verification": {
+      "status": "PASSED_ZERO_LEAKAGE",
+      "threshold": 0.7,
+      "test_train_pairs_above_threshold": 0,
+      "val_train_pairs_above_threshold": 0,
+      "val_test_pairs_above_threshold": 0,
+      "exact_hash_train_val": 0,
+      "exact_hash_train_test": 0,
+      "exact_hash_val_test": 0
+    }
+  },
+  "licensing_verification": {
+    "apache_spamassassin": {
+      "source": "Apache SpamAssassin Public Mail Corpus",
+      "url": "https://spamassassin.apache.org/old/publiccorpus/",
+      "provenance": "Assembled by Justin Mason / Apache Software Foundation (2002-2006).",
+      "license_status": "Open Public Research Corpus (ASF). Individual email copyrights remain with original authors.",
+      "rights_matrix": {
+        "download": "PERMITTED (Publicly hosted by ASF without authentication)",
+        "research": "PERMITTED (Explicitly provided as a benchmark corpus for spam filter research)",
+        "train_models": "PERMITTED (Statistical feature extraction and model parameter training constitutes fair transformative use under US copyright law and ASF intent)",
+        "redistribute_raw": "RESTRICTED (Redistribution of unredacted raw emails is subject to individual sender copyright and privacy boundaries)",
+        "commercial_use": "CONDITIONAL (Trained model weights may be commercially deployed; raw email text must not be packaged or resold)"
+      },
+      "unresolved_rights": "Individual message senders retain copyright; commercial deployment must use learned representations (model weights) rather than corpus redistribution.",
+      "operational_restrictions": "STRICT PROHIBITION against live mail testing (never send bounces or emails to corpus addresses)."
+    },
+    "enron_spam": {
+      "source": "Enron-Spam Dataset (CEAS 2006 / AUEB)",
+      "url": "http://www2.aueb.gr/users/ion/data/enron-spam/",
+      "provenance": "FERC Public Records via CMU CALO Project & AUEB (Metsis, Androutsopoulos, Paliouras).",
+      "license_status": "Public Domain (US Federal Regulatory Filing / Investigation Record).",
+      "rights_matrix": {
+        "download": "PERMITTED (Publicly released government investigation records)",
+        "research": "PERMITTED (Widely recognized standard research benchmark since 2006)",
+        "train_models": "PERMITTED (Feature extraction on sanitized text is legally sound and standard in ML)",
+        "redistribute_raw": "RESTRICTED BY PRIVACY (FERC records contain unredacted personal details of uninvolved employees; raw redistribution without PII scrubbing creates severe GDPR/CCPA exposure)",
+        "commercial_use": "PERMITTED FOR WEIGHTS (Model weights do not reproduce personal data; raw dumps must never be commercially resold)"
+      },
+      "unresolved_rights": "Third-party individuals mentioned in Enron communications have personal privacy rights under modern data privacy frameworks (GDPR/CCPA); resolved via SENTINEL PII sanitization.",
+      "operational_restrictions": "Mandatory PII scrubbing of all personal names, phones, addresses, and employee credentials prior to model training."
+    }
+  },
+  "integrity_preservation": {
+    "baseline_80_samples_file": "data/sample_emails.csv (PRESERVED UNTOUCHED)",
+    "raw_archives": "data/raw/ preserved with verified SHA-256 hashes",
+    "previous_stage_b1_reports": "data/audit/stage_b1_audit_report.json (PRESERVED)",
+    "sha256_checksums": {
+      "train_unified.csv": "5f4e1e3672614d9be37b25f12bf92db4559f28b9d4ad37828e95a33a63f59674",
+      "val_unified.csv": "796bfef64aa9c849e337244f45f2a5b4a77b1bdaffe4a429f875ab3ea8a20019",
+      "test_unified.csv": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+      "all_unified.csv": "5206a56cd24d4141daba1c28c36e704210eb6fd9ef405249efdc28bb1556e3cc",
+      "quarantined_records.csv": "94acea18c564aeed3b6896f4c999fa2e4a69eb0f373d2ec0e6483db46bdaf86a"
+    }
+  },
+  "next_steps_for_stage_c": [
+    "Present Stage B.2 findings for user approval.",
+    "STOP: Await explicit approval before model retraining."
+  ]
+}

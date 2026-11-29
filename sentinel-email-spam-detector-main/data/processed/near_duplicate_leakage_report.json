@@ -1,0 +1,49 @@
+{
+  "status": "VERIFIED_ZERO_LEAKAGE",
+  "group_aware_clustering": {
+    "total_records": 2555,
+    "total_clusters": 2053,
+    "multi_item_clusters_count": 224,
+    "records_in_multi_item_clusters": 726,
+    "similarity_threshold": 0.7,
+    "high_similarity_pairs_connected": 1343,
+    "top_cluster_sizes": [
+      32,
+      20,
+      18,
+      13,
+      12,
+      11,
+      11,
+      10,
+      10,
+      8
+    ]
+  },
+  "splits_summary": {
+    "train": {
+      "count": 1789,
+      "spam": 893,
+      "ham": 896,
+      "groups_count": 1287
+    },
+    "val": {
+      "count": 383,
+      "spam": 191,
+      "ham": 192,
+      "groups_count": 383
+    },
+    "test": {
+      "count": 383,
+      "spam": 191,
+      "ham": 192,
+      "groups_count": 383
+    }
+  },
+  "verification": {
+    "exact_hash_train_val": 0,
+    "exact_hash_train_test": 0,
+    "exact_hash_val_test": 0,
+    "near_duplicate_cross_split_pairs_above_70pct": 0
+  }
+}

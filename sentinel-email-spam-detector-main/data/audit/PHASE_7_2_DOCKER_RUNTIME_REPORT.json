@@ -1,0 +1,163 @@
+{
+  "audit_metadata": {
+    "phase": "Phase 7.2: Docker Runtime Verification",
+    "audit_date": "2026-11-03",
+    "auditor": "Independent Lead Security & Container Integration Agent",
+    "target_system": "SENTINEL // Mail Threat Intelligence API",
+    "version": "1.0.0",
+    "audit_type": "LOCAL_DOCKER_RUNTIME_AND_CONTAINER_VERIFICATION",
+    "final_verdict": "DOCKER RUNTIME VERIFIED"
+  },
+  "executive_summary": {
+    "verdict": "DOCKER RUNTIME VERIFIED",
+    "summary_statement": "Full live Docker container execution and runtime verification of the SENTINEL production stack has completed with 100% pass rate. Docker Engine 29.9.2 and Docker Compose v5.6.1 successfully built the hardened sentinel-api:v1.0.0 multi-stage image, executed the isolated two-tier Compose stack (FastAPI backend + Caddy reverse proxy), enforced private network isolation (backend port 8000 unmapped to host), served TLS-terminated traffic over HTTPS, passed all 10 live functional API endpoints and rate limiters, proved state persistence across container restarts and force-recreations, demonstrated graceful recovery during simulated outages, and verified complete model and dataset cryptographic integrity alongside 83/83 passing regression tests.",
+    "strict_restrictions_observed": {
+      "public_deployment_executed": false,
+      "production_dns_modified": false,
+      "port_8000_exposed": false,
+      "secrets_published": false,
+      "model_retrained": false,
+      "test_dataset_modified": false,
+      "model_artifacts_modified": false,
+      "unverified_https_claimed": false
+    }
+  },
+  "environment": {
+    "docker_engine_version": "29.9.2",
+    "docker_compose_version": "5.6.1",
+    "api_version": "1.56",
+    "operating_system": "Windows 11 / WSL2",
+    "host_ip": "127.0.0.1",
+    "internal_network": "sentinel-internal (172.20.0.0/24)",
+    "temporary_test_credentials": "sentinel-docker-test-admin-key-2026 (ephemeral, destroyed post-test)"
+  },
+  "task_evaluations": {
+    "task_1_preflight": {
+      "title": "Preflight & Docker Availability",
+      "status": "PASS",
+      "details": {
+        "docker_daemon": "Active / Running",
+        "compose_available": true,
+        "existing_resources_inspected": true,
+        "unrelated_resources_preserved": true
+      }
+    },
+    "task_2_docker_build": {
+      "title": "Production Docker Image Build",
+      "status": "PASS",
+      "image_tag": "sentinel-api:v1.0.0",
+      "image_id": "b7996971cd20",
+      "disk_usage_mb": 736,
+      "content_size_mb": 169,
+      "checks": {
+        "multi_stage_frontend_build": "PASS (node:20-alpine -> dist/ assets compiled)",
+        "python_dependencies": "PASS (python:3.12-slim, requirements.txt installed cleanly)",
+        "entrypoint": "PASS (uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 1)",
+        "non_root_user": "PASS (uid=10001(sentinel) gid=10001(sentinel))",
+        "production_model_available": "PASS (SHA-256: 3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b)",
+        "healthcheck_defined": "PASS (curl -f http://127.0.0.1:8000/api/health || exit 1)",
+        "secrets_excluded": "PASS (.dockerignore verified, 0 secret leakage)",
+        "raw_datasets_excluded": "PASS (.dockerignore verified, 0 raw leakage)"
+      }
+    },
+    "task_3_container_startup": {
+      "title": "Docker Compose Stack Execution & Network Boundaries",
+      "status": "PASS",
+      "services": {
+        "sentinel_api": {
+          "status": "Up (healthy)",
+          "ports": "8000/tcp (internal only)",
+          "host_binding": null
+        },
+        "sentinel_proxy": {
+          "status": "Up",
+          "ports": "0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp",
+          "host_binding": ["80", "443"]
+        }
+      },
+      "network_boundary_checks": {
+        "port_8000_unmapped_to_host": "PASS (TCP connection to 127.0.0.1:8000 timed out / rejected)",
+        "port_80_redirect": "PASS (HTTP 308 Permanent Redirect to https://localhost/api/health)",
+        "port_443_https": "PASS (TLS 1.3, HSTS max-age=63072000, Via: 1.1 Caddy)",
+        "internal_dns": "PASS (Caddy routes to sentinel-api:8000 across sentinel-internal)"
+      }
+    },
+    "task_4_functional_tests": {
+      "title": "Functional Endpoints through Reverse Proxy (HTTPS)",
+      "status": "PASS",
+      "total_tests": 10,
+      "passed_tests": 10,
+      "results": [
+        { "id": 1, "test": "Homepage (GET /)", "expected_status": 200, "actual_status": 200, "result": "PASS (HTML bundle 626 bytes)" },
+        { "id": 2, "test": "SPA Deep Route (GET /dataset)", "expected_status": 200, "actual_status": 200, "result": "PASS (Fallback to index.html)" },
+        { "id": 3, "test": "Health Endpoint (GET /api/health)", "expected_status": 200, "actual_status": 200, "result": "PASS (status=healthy, engine=TF-IDF + Logistic Regression (C=2.0))" },
+        { "id": 4, "test": "Spam Prediction (POST /api/predict)", "expected_status": 200, "actual_status": 200, "result": "PASS (label=spam, prob=0.8751)" },
+        { "id": 5, "test": "Ham Prediction (POST /api/predict)", "expected_status": 200, "actual_status": 200, "result": "PASS (label=ham, prob=0.8307)" },
+        { "id": "6a", "test": "Admin Auth Missing (POST /api/model/threshold)", "expected_status": 401, "actual_status": 401, "result": "PASS (Rejected)" },
+        { "id": "6b", "test": "Admin Auth Invalid (POST /api/model/threshold)", "expected_status": 401, "actual_status": 401, "result": "PASS (Rejected)" },
+        { "id": "6c", "test": "Admin Auth Valid (POST /api/model/threshold)", "expected_status": 200, "actual_status": 200, "result": "PASS (Authorized)" },
+        { "id": 7, "test": "Threshold Update (POST /api/model/threshold)", "expected_status": 200, "actual_status": 200, "result": "PASS (Updated to 0.52 and reset)" },
+        { "id": "8a", "test": "Dataset Upload Bad Ext (POST /api/dataset/upload)", "expected_status": 400, "actual_status": 400, "result": "PASS (Rejected invalid file)" },
+        { "id": "8b", "test": "Dataset Upload Valid CSV (POST /api/dataset/upload)", "expected_status": 200, "actual_status": 200, "result": "PASS (Processed)" },
+        { "id": 9, "test": "Dataset Reset Auth (POST /api/dataset/reset)", "expected_status": 200, "actual_status": 200, "result": "PASS (Curated baseline restored)" },
+        { "id": 10, "test": "Rate Limiting via Proxy (POST /api/predict)", "expected_status": 429, "actual_status": 429, "result": "PASS (Triggered at request 59, Retry-After: 55s)" }
+      ]
+    },
+    "task_5_persistence_tests": {
+      "title": "State Persistence & Permissions on Docker Volume",
+      "status": "PASS",
+      "volume_name": "sentinel-artifacts",
+      "mount_target": "/app/artifacts",
+      "results": {
+        "dynamic_threshold_update": "PASS (Updated to 0.72 via API)",
+        "volume_file_written": "PASS (/app/artifacts/threshold_config.json contains 0.72)",
+        "container_restart_persistence": "PASS (Threshold retained at 0.72 after 'docker compose restart sentinel-api')",
+        "container_recreate_persistence": "PASS (Threshold retained at 0.72 after 'docker compose up -d --force-recreate sentinel-api')",
+        "non_root_user_permissions": "PASS (uid=10001(sentinel) gid=10001(sentinel), artifacts dir mode drwxrwx---)",
+        "production_model_immutability": "PASS (SHA-256 confirmed unchanged inside container: 3dfd5876...)"
+      }
+    },
+    "task_6_recovery_tests": {
+      "title": "Fault Tolerance, Outage Recovery & Telemetry",
+      "status": "PASS",
+      "results": {
+        "backend_outage_handling": "PASS (Caddy returned HTTP 502/503 when API stopped; recovered HTTP 200 when restarted)",
+        "proxy_outage_handling": "PASS (Port 443 refused when proxy stopped; backend port 8000 safely inaccessible; recovered HTTP 200 when restarted)",
+        "healthcheck_telemetry": "PASS (Status: healthy, FailingStreak: 0, ExitCode: 0)",
+        "volume_preservation": "PASS (Named volume remained intact across full container re-creation cycle)"
+      }
+    },
+    "task_7_integrity_and_regression": {
+      "title": "Cryptographic Integrity & Complete Regression Suite",
+      "status": "PASS",
+      "model_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+      "model_verified": true,
+      "test_dataset_sha256": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+      "test_dataset_verified": true,
+      "pytest_summary": {
+        "total": 83,
+        "passed": 83,
+        "failed": 0,
+        "skipped": 0,
+        "warnings": 1,
+        "duration_seconds": 11.18
+      },
+      "frontend_build_summary": {
+        "status": "PASS",
+        "duration_seconds": 3.25,
+        "dist_html_bytes": 620,
+        "dist_css_bytes": 24220,
+        "dist_js_bytes": 290160
+      }
+    },
+    "teardown_hygiene": {
+      "title": "Container Teardown & Secret Sanitization",
+      "status": "PASS",
+      "containers_removed": ["sentinel-api", "sentinel-proxy"],
+      "volumes_removed": ["sentinel-artifacts", "sentinel-caddy-data", "sentinel-caddy-config"],
+      "networks_removed": ["sentinel-internal"],
+      "test_env_deleted": true,
+      "dangling_containers": 0
+    }
+  }
+}

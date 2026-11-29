@@ -1,0 +1,447 @@
+{
+  "audit_version": "SENTINEL Phase 2 \u2014 Stage B.1 Pre-Training Audit",
+  "dataset_analyzed": {
+    "total_records": 2555,
+    "train_records": 1788,
+    "val_records": 383,
+    "test_records": 384,
+    "sources": {
+      "enron_spam_aueb": 1484,
+      "spamassassin_public_corpus": 978,
+      "curated_baseline": 80,
+      "curated_modern": 13
+    },
+    "classes": {
+      "ham": 1280,
+      "spam": 1275
+    }
+  },
+  "pii_and_privacy_audit": {
+    "sanitizer_benchmark": {
+      "total_test_cases": 14,
+      "passed_cases": 12,
+      "true_positives": 11,
+      "false_positives": 1,
+      "false_negatives": 3,
+      "precision": 0.9167,
+      "recall": 0.7857,
+      "f1_score": 0.8462
+    },
+    "sanitizer_limitations": [
+      "Physical street addresses (e.g., '18 Pale Dawn Pl') are not caught by standard regex without full NER.",
+      "Bank routing numbers (e.g. 'Routing number: 021000021') are not captured by card/phone patterns.",
+      "Arbitrary person names in conversational bodies remain unredacted to avoid stripping legitimate vocabulary."
+    ],
+    "residual_pii_scan": {
+      "total_residual_findings": 968,
+      "residual_emails": 13,
+      "residual_phones": 1,
+      "residual_cards_ssns": 0,
+      "residual_addresses": 952,
+      "residual_banking": 2,
+      "samples": {
+        "emails": [
+          {
+            "id": "curatedm_29c5b0f81d28",
+            "source": "curated_modern",
+            "pattern": "ad***@sso-internal-portal.net"
+          },
+          {
+            "id": "curatedm_2565df1b1899",
+            "source": "curated_modern",
+            "pattern": "ce***@holding-executive-board.co"
+          },
+          {
+            "id": "curatedm_43b08d53a025",
+            "source": "curated_modern",
+            "pattern": "h.***@it-sicherheit-berlin.de"
+          },
+          {
+            "id": "curatedm_f80dcad71a38",
+            "source": "curated_modern",
+            "pattern": "re***@stripe.com"
+          },
+          {
+            "id": "curatedm_3f61ee110973",
+            "source": "curated_modern",
+            "pattern": "no***@santander-seguridad-online.es.biz"
+          }
+        ],
+        "phones": [
+          {
+            "id": "curatedb_411fcdef5129",
+            "source": "curated_baseline",
+            "pattern": "1-8-***-****"
+          }
+        ],
+        "addresses": [
+          {
+            "id": "spamassa_f215b7e61260",
+            "source": "spamassassin_public_corpus",
+            "pattern": "0 [STREET_NAME_REDACTED] suggest"
+          },
+          {
+            "id": "enronspa_e3d300844ec3",
+            "source": "enron_spam_aueb",
+            "pattern": "3 [STREET_NAME_REDACTED] interconnect"
+          },
+          {
+            "id": "spamassa_b81358775abb",
+            "source": "spamassassin_public_corpus",
+            "pattern": "25 [STREET_NAME_REDACTED] cost"
+          },
+          {
+            "id": "spamassa_b81358775abb",
+            "source": "spamassassin_public_corpus",
+            "pattern": "5 [STREET_NAME_REDACTED] list"
+          },
+          {
+            "id": "spamassa_b81358775abb",
+            "source": "spamassassin_public_corpus",
+            "pattern": "5 [STREET_NAME_REDACTED] save"
+          }
+        ],
+        "banking": [
+          {
+            "id": "enronspa_d7222d26098a",
+            "source": "enron_spam_aueb",
+            "pattern": "[BANK_ROUTING_REDACTED]"
+          },
+          {
+            "id": "enronspa_81882712d8b9",
+            "source": "enron_spam_aueb",
+            "pattern": "[BANK_ROUTING_REDACTED]"
+          }
+        ]
+      }
+    }
+  },
+  "label_integrity_audit": {
+    "samples_reviewed": {
+      "spamassassin_public_corpus": {
+        "ham": [
+          {
+            "id": "spamassa_64b545e71c72",
+            "category": "general_ham_spamassassin",
+            "word_count": 218,
+            "preview": "Subject: [ILUG] serial port transient failure  Here's a weird and wacky problem:  I'm currently out of the country with my trusty Evo N600c ..."
+          },
+          {
+            "id": "spamassa_a5993f638eb3",
+            "category": "general_ham_spamassassin",
+            "word_count": 89,
+            "preview": "Subject: [Spambayes] understanding high false negative rate  > Looks like your ham corpus by and large has To: [EMAIL_REDACTED] in > a heade..."
+          },
+          {
+            "id": "spamassa_d5f945c291c0",
+            "category": "general_ham_spamassassin",
+            "word_count": 95,
+            "preview": "Subject: Re: [ILUG] windows users accessing cvs...  Quoting kevin lyda ([EMAIL_REDACTED]):  > anyone here have experience with windows cvs c..."
+          }
+        ],
+        "spam": [
+          {
+            "id": "spamassa_f561edfbcf55",
+            "category": "spam_spamassassin",
+            "word_count": 158,
+            "preview": "Subject: Get your OWN piece of history.  On January 1st 2002, the European countries began using the new Euro.  Never before have so many co..."
+          },
+          {
+            "id": "spamassa_7a7c1101a0ab",
+            "category": "spam_spamassassin",
+            "word_count": 31,
+            "preview": "Subject: ** You're -Approved-!  drywall Your home refinance loan is approved! To get your approved amount go here . To be excluded from furt..."
+          },
+          {
+            "id": "spamassa_60123c1e0526",
+            "category": "spam_spamassassin",
+            "word_count": 142,
+            "preview": "Subject: online catalog of articles, adult toys 2009vjtt6-179dML-15  ENTER NOW if you are 18 and over SPECIAL OFFER 30 Days FREE access to t..."
+          }
+        ]
+      },
+      "enron_spam_aueb": {
+        "ham": [
+          {
+            "id": "enronspa_7cc4339cdd80",
+            "category": "business_enron",
+            "word_count": 367,
+            "preview": "Subject: fw : ena origination track  - - - - - original message - - - - -\r from : buckley , karen\r sent : tuesday , october 30 , 2001 6 : 16..."
+          },
+          {
+            "id": "enronspa_95178377d204",
+            "category": "business_enron",
+            "word_count": 588,
+            "preview": "Subject: organizational changes  enron is forming a new organization - - the enron xcelerator - - to drive the\r formation and development of..."
+          },
+          {
+            "id": "enronspa_fee953cb8627",
+            "category": "business_enron",
+            "word_count": 96,
+            "preview": "Subject: meter 1517 - jan 1999  george ,\r i need the following done :\r jan 13\r zero out 012 - 27049 - 02 - 001 receipt package id 2666\r allo..."
+          }
+        ],
+        "spam": [
+          {
+            "id": "enronspa_e65d8984132f",
+            "category": "spam_enron",
+            "word_count": 137,
+            "preview": "Subject: seize clal 1 is , \\ / 11 agrra , xanaax , adlpex , \\ / all 1 um , ambl 1 en , tussioneex from $ 65 usual go blew  earth her excitin..."
+          },
+          {
+            "id": "enronspa_fb93237ffb58",
+            "category": "spam_enron",
+            "word_count": 160,
+            "preview": "Subject: incr ' ease yo ' ur man ' hood by 4 - 5 inch ' es , or g ' et yo ' ur mo ' ney bac ' k ! ' ] ) ,  s ' ize do ' es m ' atter ! ! !\r ..."
+          },
+          {
+            "id": "enronspa_a3f9ff633a17",
+            "category": "spam_enron",
+            "word_count": 55,
+            "preview": "Subject: cheap cla . lis soft , tabs online ,  viagra ' s newest rival c ! alis has been around for a while now\r but it has never been this ..."
+          }
+        ]
+      },
+      "curated_baseline": {
+        "ham": [
+          {
+            "id": "curatedb_5ccd6fbffe4e",
+            "category": "baseline_legacy",
+            "word_count": 21,
+            "preview": "Hi Carlos, thanks for catching that bug in the data pipeline. I've pushed a fix to the feature branch for review...."
+          },
+          {
+            "id": "curatedb_79323834421e",
+            "category": "baseline_legacy",
+            "word_count": 19,
+            "preview": "Hey everyone, just a reminder that the office will be closed next Monday in observance of the public holiday...."
+          },
+          {
+            "id": "curatedb_0e55d8c9c355",
+            "category": "baseline_legacy",
+            "word_count": 13,
+            "preview": "Your Amazon order #112-9837461-8273645 has shipped! Estimated delivery date is Thursday, October 31st...."
+          }
+        ],
+        "spam": [
+          {
+            "id": "curatedb_e95cf991efff",
+            "category": "baseline_legacy",
+            "word_count": 20,
+            "preview": "URGENT: Your Bank of America account has been temporarily locked due to suspicious activity. Verify your identity now at http://secure-bofa-..."
+          },
+          {
+            "id": "curatedb_6fecbb2f3f95",
+            "category": "baseline_legacy",
+            "word_count": 18,
+            "preview": "Your package delivery failed because of incorrect street address. Pay $1.99 redelivery fee at http://usps-redelivery-tracking.info to receiv..."
+          },
+          {
+            "id": "curatedb_9784802dc431",
+            "category": "baseline_legacy",
+            "word_count": 19,
+            "preview": "Action Required: Your Netflix subscription has expired. Update your credit card details immediately to keep watching your favorite shows...."
+          }
+        ]
+      },
+      "curated_modern": {
+        "ham": [
+          {
+            "id": "curatedm_43b08d53a025",
+            "category": "multilingual_business",
+            "word_count": 59,
+            "preview": "Von: Dr. Hans Weber <h.weber@it-sicherheit-berlin.de> Betreff: Protokoll unseres heutigen Sicherheits-Audits und n\u00e4chste Schritte  Guten Tag..."
+          },
+          {
+            "id": "curatedm_f80dcad71a38",
+            "category": "transactional_billing",
+            "word_count": 62,
+            "preview": "From: Stripe Billing <receipts@stripe.com> Subject: Receipt for your monthly Datadog Infrastructure Subscription ($89.00)  Receipt #INV-2026..."
+          },
+          {
+            "id": "curatedm_873e0b42c3f1",
+            "category": "internal_business",
+            "word_count": 113,
+            "preview": "From: Marcus Vance <m.vance@velora-cloud.io> To: Engineering Core <eng-core@velora-cloud.io> Subject: Engineering Standup Minutes & Sprint 4..."
+          }
+        ],
+        "spam": [
+          {
+            "id": "curatedm_29c5b0f81d28",
+            "category": "credential_phishing",
+            "word_count": 96,
+            "preview": "From: IT Helpdesk <admin-security-alert@sso-internal-portal.net> Subject: CRITICAL: Immediate Multi-Factor Authentication (MFA) Re-validatio..."
+          },
+          {
+            "id": "curatedm_2565df1b1899",
+            "category": "wire_invoice_fraud",
+            "word_count": 101,
+            "preview": "From: James Thornton <ceo-office@holding-executive-board.co> Subject: Urgent: Confidential International Acquisition Wire Instructions ($48,..."
+          },
+          {
+            "id": "curatedm_357ce98527f9",
+            "category": "credential_phishing",
+            "word_count": 64,
+            "preview": "From: DocuSign Signature Service <docusign-docs@electronic-sign-auth.com> Subject: Please DocuSign: Executive Severance Agreement & Stock Op..."
+          }
+        ]
+      }
+    },
+    "ambiguous_records_detected": 7,
+    "quarantined_records_file": "C:\\Users\\bhavs\\OneDrive\\Desktop\\Project\\EMAIL SPAM DETECTION\\email-spam-detector\\data\\audit\\quarantined_records_stage_b1.csv",
+    "quarantined_records_count": 7
+  },
+  "dataset_quality_and_shortcuts": {
+    "length_statistics": {
+      "ham": {
+        "count": 1280,
+        "mean_words": 212.1,
+        "median_words": 124.0,
+        "min_words": 7,
+        "max_words": 5652,
+        "mean_chars": 1104.2,
+        "median_chars": 658.0
+      },
+      "spam": {
+        "count": 1275,
+        "mean_words": 274.0,
+        "median_words": 143.0,
+        "min_words": 6,
+        "max_words": 11452,
+        "mean_chars": 1700.0,
+        "median_chars": 782.0
+      }
+    },
+    "source_top_features": {
+      "spamassassin_public_corpus": [
+        "http",
+        "email_redacted",
+        "com",
+        "www",
+        "2002"
+      ],
+      "enron_spam_aueb": [
+        "subject",
+        "ect",
+        "2000",
+        "enron",
+        "com"
+      ],
+      "curated_baseline": [
+        "today",
+        "click",
+        "free",
+        "00",
+        "http"
+      ],
+      "curated_modern": [
+        "00",
+        "http",
+        "online",
+        "com",
+        "subject"
+      ]
+    },
+    "class_top_features": {
+      "ham": [
+        "subject",
+        "ect",
+        "http",
+        "com",
+        "enron"
+      ],
+      "spam": [
+        "subject",
+        "http",
+        "com",
+        "www",
+        "click"
+      ]
+    },
+    "shortcut_learning_risks": {
+      "top_enron_ham_features": [
+        "ect",
+        "subject",
+        "enron",
+        "2000",
+        "hpl",
+        "deal",
+        "gas",
+        "2001"
+      ],
+      "risk_assessment": "Corporate identifiers (e.g., 'enron', 'ect', 'hou', 'farmer') correlate strongly with ham in the Enron subset. If not mitigated by domain-agnostic stop word filtering, a naive model could learn corporate entity names as benign shortcuts.",
+      "mitigation_recommendation": "For Stage C model training, evaluate performance with corporate stop words removed, or ensure features generalize to non-Enron datasets."
+    }
+  },
+  "leakage_audit": {
+    "exact_hash_collisions": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0,
+      "status": "PASSED"
+    },
+    "near_duplicate_cross_split_findings": {
+      "pairs_above_75_pct_jaccard": 7,
+      "samples": [
+        {
+          "test_id": "spamassa_3199f78eb3a6",
+          "test_label": "spam",
+          "train_id": "spamassa_770e4f829662",
+          "jaccard_similarity": 0.9614,
+          "test_preview": "Subject: ADV: Interest rates slashed! Don't wait!                                                   "
+        },
+        {
+          "test_id": "enronspa_8f76ea2a128e",
+          "test_label": "ham",
+          "train_id": "enronspa_09c94d244c19",
+          "jaccard_similarity": 0.8999,
+          "test_preview": "Subject: re : tglo status  cost centers 11814 and 27117 are rolling to texas gas trading .\r - - - - "
+        },
+        {
+          "test_id": "enronspa_a23268638b0a",
+          "test_label": "ham",
+          "train_id": "enronspa_7bf803a3cfd8",
+          "jaccard_similarity": 0.8226,
+          "test_preview": "Subject: calpine daily and monthly nominations  >\r >\r ricky a . archer\r fuel supply\r 700 louisiana ,"
+        },
+        {
+          "test_id": "spamassa_130d227b761c",
+          "test_label": "spam",
+          "train_id": "spamassa_9732078ba6a4",
+          "jaccard_similarity": 0.7509,
+          "test_preview": "Subject: [ILUG] Join the Web's Fastest Growing Singles Community 11.67  1) Fight The Risk of Cancer!"
+        },
+        {
+          "test_id": "enronspa_8764e582eec1",
+          "test_label": "ham",
+          "train_id": "enronspa_ef30179aa56a",
+          "jaccard_similarity": 0.764,
+          "test_preview": "Subject: hpl nom for april 13 - 16 , 2001  ( see attached file : hplno 413 . xls )\r - hplno 413 . xl"
+        }
+      ],
+      "assessment": "Template-based spam campaigns (e.g. repeated product or newsletter layouts) exhibit structural boilerplate overlap. No identical copies exist across splits, confirming valid stratification."
+    }
+  },
+  "licensing_and_provenance": {
+    "apache_spamassassin": {
+      "license": "Open Public Research Corpus (Apache Software Foundation)",
+      "status": "APPROVED_FOR_FILTER_DEVELOPMENT",
+      "underlying_copyright": "Retained by original senders of public messages",
+      "redistribution_risk": "Low when PII is scrubbed; live mail testing strictly prohibited",
+      "commercial_use_nuance": "Permitted for training models; direct resale of raw email text prohibited"
+    },
+    "enron_spam": {
+      "license": "Public Domain (Federal Energy Regulatory Commission Investigation Record)",
+      "status": "APPROVED_WITH_MANDATORY_PII_SCRUBBING",
+      "underlying_source": "FERC Public Records via CMU CALO Project & AUEB",
+      "redistribution_risk": "High if unsanitized due to uninvolved employee privacy; mitigated by SENTINEL PII sanitizer",
+      "commercial_use_nuance": "Model weights trained on sanitized text do not violate copyright; unredacted raw dumps should not be redistributed commercially"
+    }
+  },
+  "recommendations_for_stage_c": [
+    "Proceed with Stage C training using train_unified.csv and evaluate against test_unified.csv.",
+    "Optional: Exclude the 10 quarantined ambiguous records from Stage C training set to enhance signal-to-noise ratio.",
+    "Apply corporate stop-word filtering (e.g., 'enron', 'ect', 'hou', 'farmer') during ablation testing to ensure model does not rely on corporate shortcuts.",
+    "Maintain strict separation of test_unified.csv for final unseen evaluation only."
+  ]
+}

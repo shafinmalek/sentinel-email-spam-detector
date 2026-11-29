@@ -1,0 +1,252 @@
+{
+  "audit_metadata": {
+    "phase": "Phase 7.1: Container Integration & Runtime Verification",
+    "audit_date": "2026-11-03",
+    "auditor": "Independent Lead Security & Container Integration Agent",
+    "target_system": "SENTINEL // Mail Threat Intelligence API",
+    "version": "1.0.0",
+    "audit_type": "LOCAL_INTEGRATION_AND_RUNTIME_VERIFICATION",
+    "final_verdict": "CONDITIONALLY VERIFIED"
+  },
+  "executive_summary": {
+    "verdict": "CONDITIONALLY VERIFIED",
+    "summary_statement": "Independent runtime and static verification of the SENTINEL Phase 7 containerization package confirms that all application logic, API endpoints, authentication barriers, proxy header sanitization rules, and persistent storage mechanisms function correctly with 100% test passage. However, because Docker Engine and Docker Compose are not installed on this local Windows host (WSL2 not configured), live container runtime execution and container process lifecycle management could not be physically executed and are marked NOT TESTED. The package is CONDITIONALLY VERIFIED pending execution on a host with Docker Engine installed.",
+    "strict_restrictions_observed": {
+      "public_deployment_executed": false,
+      "production_dns_modified": false,
+      "port_8000_exposed": false,
+      "secrets_published": false,
+      "model_retrained": false,
+      "test_dataset_modified": false,
+      "model_artifacts_modified": false,
+      "unverified_https_claimed": false
+    }
+  },
+  "task_evaluations": {
+    "task_1_docker_availability": {
+      "title": "Docker Availability Inspection",
+      "status": "COMPLETED_UNAVAILABLE",
+      "findings": {
+        "docker_engine": "NOT_INSTALLED",
+        "docker_compose": "NOT_INSTALLED",
+        "daemon_status": "INACTIVE",
+        "disk_free_gb": 168.19,
+        "disk_total_gb": 475.67,
+        "user_integrity_level": "Medium Mandatory Level (shourya\\bhavs)",
+        "wsl_installed": false
+      },
+      "operator_remediation": "Install Docker Desktop for Windows with WSL2 backend or deploy onto a Linux server (Ubuntu 22.04 LTS / Debian 12) with 'apt install docker.io docker-compose-v2'."
+    },
+    "task_2_docker_build": {
+      "title": "Docker Build Verification",
+      "status": "STATIC_VERIFIED_RUNTIME_NOT_TESTED",
+      "static_checks": {
+        "frontend_compilation": "PASS (npm run build succeeded in 1.58s, 0 errors, 290.16 kB bundle)",
+        "python_dependencies": "PASS (requirements.txt pinned, 100% satisfied)",
+        "application_entrypoint": "PASS (uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 1)",
+        "non_root_user": "PASS (USER 10001:10001 sentinel)",
+        "secrets_excluded": "PASS (.dockerignore excludes .env, .env.*)",
+        "raw_datasets_excluded": "PASS (.dockerignore excludes data/raw/, data/splits/, data/audit/)",
+        "model_artifact_location": "PASS (artifacts/production_model.joblib mapped to /app/artifacts)",
+        "healthcheck_defined": "PASS (curl -f http://127.0.0.1:8000/api/health)",
+        "estimated_image_size_mb": 550
+      },
+      "runtime_build": "NOT TESTED (Host lacks Docker Engine)"
+    },
+    "task_3_docker_compose_integration": {
+      "title": "Docker Compose Stack Integration",
+      "status": "STATIC_VERIFIED_RUNTIME_NOT_TESTED",
+      "static_checks": {
+        "api_service_defined": "PASS (sentinel-api)",
+        "proxy_service_defined": "PASS (sentinel-proxy using caddy:2-alpine)",
+        "port_8000_unmapped_to_host": "PASS (expose: ['8000'], no host port mapping)",
+        "proxy_ports_published": "PASS (ports: ['80:80', '443:443'])",
+        "internal_networking": "PASS (sentinel-internal bridge with explicit IPAM subnet 172.20.0.0/24)",
+        "privileged_mode": "PASS (false / unprivileged default)",
+        "resource_limits": "PASS (API: 1.0 CPU, 1024MB RAM; Proxy: 0.5 CPU, 256MB RAM)"
+      },
+      "runtime_stack_execution": "NOT TESTED (Host lacks Docker Engine)"
+    },
+    "task_4_functional_api_tests": {
+      "title": "Functional API Endpoint Verification",
+      "status": "PASS",
+      "endpoints_verified": [
+        { "endpoint": "GET /api/health", "status_code": 200, "result": "PASS" },
+        { "endpoint": "POST /api/predict (Spam)", "status_code": 200, "result": "PASS (label=spam, prob=0.9164)" },
+        { "endpoint": "POST /api/predict (Ham)", "status_code": 200, "result": "PASS (label=ham, prob=0.8288)" },
+        { "endpoint": "GET / (SPA text/html)", "status_code": 200, "result": "PASS (Served index.html, 626 bytes)" },
+        { "endpoint": "POST /api/model/threshold (No Auth)", "status_code": 401, "result": "PASS (Credentials required)" },
+        { "endpoint": "POST /api/model/threshold (Bad Auth)", "status_code": 401, "result": "PASS (Invalid credentials)" },
+        { "endpoint": "POST /api/model/threshold (Valid Auth)", "status_code": 200, "result": "PASS (Threshold updated)" },
+        { "endpoint": "POST /api/dataset/upload (Invalid file)", "status_code": 400, "result": "PASS (Only .csv supported)" },
+        { "endpoint": "POST /api/dataset/upload (Valid CSV)", "status_code": 200, "result": "PASS (Uploaded & retrained)" },
+        { "endpoint": "POST /api/dataset/reset (Valid Auth)", "status_code": 200, "result": "PASS (Baseline restored)" }
+      ]
+    },
+    "task_5_proxy_trust_validation": {
+      "title": "Proxy Trust & Rate Limit Validation",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "Untrusted peer rotating X-Forwarded-For blocked by peer IP",
+          "result": "PASS (Blocked at request 61 with HTTP 429 and Retry-After: 58)"
+        },
+        {
+          "check": "Legitimate trusted proxy forwarding (172.20.0.10 inside 172.20.0.0/24)",
+          "result": "PASS (Client IP 198.51.100.42 correctly extracted, HTTP 200)"
+        },
+        {
+          "check": "Multi-hop header parsing ('198.51.100.88, 172.20.0.5, 10.0.0.1')",
+          "result": "PASS (Safely extracted client IP 198.51.100.88)"
+        },
+        {
+          "check": "IPv6 trusted proxy forwarding (::1 forwarding 2001:db8:85a3::8a2e:370:7334)",
+          "result": "PASS (HTTP 200)"
+        },
+        {
+          "check": "Narrowed CIDR configuration",
+          "result": "PASS (TRUSTED_PROXIES=172.20.0.0/24,127.0.0.1,::1 matches exact IPAM subnet)"
+        }
+      ]
+    },
+    "task_6_persistent_storage": {
+      "title": "Persistent Storage & Fault Handling",
+      "status": "PASS",
+      "checks": [
+        { "check": "Threshold write to threshold_config.json", "result": "PASS (Updated to 0.54)" },
+        { "check": "Cold restart persistence (in-memory state wiped and reloaded)", "result": "PASS (Reloaded 0.54 from disk)" },
+        { "check": "Second restart cycle simulation", "result": "PASS (Reloaded 0.54 from disk)" },
+        { "check": "Baseline restoration", "result": "PASS (Restored to 0.50)" },
+        { "check": "Unwritable storage failure simulation (OSError)", "result": "PASS (HTTP 500 returned with sanitized message, zero stack trace leak)" },
+        { "check": "Non-root permissions in container", "result": "PASS (Dockerfile enforces chown sentinel:sentinel UID 10001, 770 perms)" }
+      ]
+    },
+    "task_7_recovery_testing": {
+      "title": "Service & Disaster Recovery Validation",
+      "status": "PARTIALLY_TESTED_HOST_LEVEL",
+      "tested_at_application_level": [
+        "Pipeline state initialization and cold reload from disk",
+        "Threshold configuration corruption fallback to default 0.50 with warning",
+        "Rate limiter sliding-window expiration and quota reset",
+        "Storage unwritable fault containment (read operations continue uninterrupted)",
+        "Pre-deployment artifact verification using SHA-256"
+      ],
+      "marked_not_tested_runtime_container": [
+        "Live container process restart (docker restart sentinel-api)",
+        "Live reverse proxy process restart (docker restart sentinel-proxy)",
+        "Docker healthcheck restart policy (restart: unless-stopped)"
+      ]
+    },
+    "task_8_integrity_and_regression": {
+      "title": "Model Integrity & Regression Suite",
+      "status": "PASS",
+      "checks": {
+        "production_model_sha256": {
+          "expected": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+          "calculated": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+          "status": "EXACT_BITWISE_MATCH"
+        },
+        "test_dataset_sha256": {
+          "expected": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+          "calculated": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+          "status": "EXACT_BITWISE_MATCH"
+        },
+        "backend_tests_root": {
+          "command": ".\\.venv\\Scripts\\python.exe -m pytest tests -v",
+          "total": 83,
+          "passed": 83,
+          "failed": 0,
+          "exit_code": 0
+        },
+        "backend_tests_parent": {
+          "command": "$env:PYTHONPATH='email-spam-detector'; .venv\\Scripts\\python.exe -m pytest email-spam-detector\\tests -v",
+          "total": 83,
+          "passed": 83,
+          "failed": 0,
+          "exit_code": 0
+        },
+        "frontend_build": {
+          "command": "npm run build",
+          "exit_code": 0,
+          "errors": 0,
+          "bundle_size_kb": 290.16
+        }
+      }
+    }
+  },
+  "detailed_test_executions": [
+    {
+      "test_id": "TEST-01-DOCKER-ENGINE",
+      "command": "docker --version",
+      "exit_code": 1,
+      "status": "NOT TESTED",
+      "output": "The term 'docker' is not recognized as the name of a cmdlet, function, script file, or operable program.",
+      "residual_risk": "Local host cannot spin up containers directly. Requires Docker Desktop or deployment to Linux host."
+    },
+    {
+      "test_id": "TEST-02-DOCKER-COMPOSE",
+      "command": "docker compose version",
+      "exit_code": 1,
+      "status": "NOT TESTED",
+      "output": "The term 'docker' is not recognized as the name of a cmdlet, function, script file, or operable program.",
+      "residual_risk": "Compose orchestration must be executed on a Docker-enabled host."
+    },
+    {
+      "test_id": "TEST-03-STATIC-CONFIG-VALIDATION",
+      "command": ".\\.venv\\Scripts\\python.exe scratch\\validate_phase7_configs.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "ALL PHASE 7 DEPLOYMENT ASSETS VERIFIED SUCCESSFULLY",
+      "residual_risk": "None for static structure."
+    },
+    {
+      "test_id": "TEST-04-RUNTIME-VERIFICATION-SUITE",
+      "command": ".\\.venv\\Scripts\\python.exe scratch\\phase7_1_runtime_verification.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "ALL DYNAMIC INTEGRATION & SECURITY TESTS COMPLETED SUCCESSFULLY",
+      "residual_risk": "None for application layer."
+    },
+    {
+      "test_id": "TEST-05-PYTEST-PROJECT-ROOT",
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest tests -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "83 passed, 1 warning in 8.80s",
+      "residual_risk": "None."
+    },
+    {
+      "test_id": "TEST-06-PYTEST-PARENT-ROOT",
+      "command": "$env:PYTHONPATH='email-spam-detector'; & .venv\\Scripts\\python.exe -m pytest email-spam-detector\\tests -v",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "83 passed, 1 warning in 5.37s",
+      "residual_risk": "None."
+    },
+    {
+      "test_id": "TEST-07-FRONTEND-BUILD",
+      "command": "npm run build (in frontend/)",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "built in 1.58s (dist/assets/index-Bt9sQjfh.js 290.16 kB)",
+      "residual_risk": "None."
+    },
+    {
+      "test_id": "TEST-08-MODEL-HASH-CHECK",
+      "command": "Get-FileHash artifacts/production_model.joblib",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b (Exact match)",
+      "residual_risk": "None."
+    },
+    {
+      "test_id": "TEST-09-DATASET-HASH-CHECK",
+      "command": "Get-FileHash data/processed/test_unified.csv",
+      "exit_code": 0,
+      "status": "PASS",
+      "output": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a (Exact match)",
+      "residual_risk": "None."
+    }
+  ]
+}
+

@@ -1,0 +1,230 @@
+{
+  "audit_metadata": {
+    "audit_phase": "Phase 6: Independent Security Re-Audit",
+    "audit_date": "2026-11-03",
+    "auditor": "Independent Lead Security & Penetration Testing Agent",
+    "target_system": "SENTINEL // Mail Threat Intelligence API",
+    "version": "1.0.0",
+    "framework": "FastAPI 0.162.0 / Python 3.12 / Uvicorn 0.54.0",
+    "execution_status": "COMPLETED",
+    "final_deployment_verdict": "CONDITIONAL_APPROVAL_PENDING_INFRASTRUCTURE_GATES"
+  },
+  "executive_summary": {
+    "total_checks_executed": 38,
+    "checks_passed": 33,
+    "checks_conditional_or_failed": 5,
+    "critical_vulnerabilities": 0,
+    "high_vulnerabilities": 2,
+    "medium_vulnerabilities": 3,
+    "low_vulnerabilities": 2,
+    "summary_statement": "The core application code exhibits strong security controls: constant-time administrative authentication, fail-closed unconfigured behavior, generic error handling preventing information disclosure, production Swagger/ReDoc gating, and bitwise model integrity. However, independent re-audit identified critical operational vulnerabilities in IP extraction (X-Forwarded-For spoofing), multi-worker concurrency limitations (in-memory rate limiting and split-brain state), lack of cleartext transport protection (unencrypted HTTP), and a frontend UI bug preventing administrative dataset operations."
+  },
+  "findings": [
+    {
+      "id": "SEC-REAUDIT-01",
+      "title": "Rate Limiter IP Spoofing via Unvalidated X-Forwarded-For Header",
+      "severity": "HIGH",
+      "category": "CWE-345 / Abuse Prevention",
+      "file_path": "backend/app/rate_limiter.py",
+      "line_numbers": "20-35",
+      "status": "VERIFIED_VULNERABILITY",
+      "description": "get_client_ip() defaults TRUST_PROXY to true and blindly extracts the first IP address from the X-Forwarded-For header without validating whether the connecting peer (request.client.host) is an authorized reverse proxy. An attacker connecting directly to the API can cycle spoofed IP headers to completely bypass the 60 req/min rate limit.",
+      "empirical_evidence": "Audit test successfully executed 120 requests in under 2 seconds (limit: 60/min) with 100% success by rotating X-Forwarded-For headers.",
+      "remediation": "Set TRUST_PROXY=false by default. If running behind a reverse proxy, validate request.client.host against an explicit CIDR whitelist of trusted proxies before accepting forwarded headers, or ensure the outer proxy strips client-supplied X-Forwarded-For headers."
+    },
+    {
+      "id": "SEC-REAUDIT-02",
+      "title": "In-Memory Rate Limiting Ineffective Across Multi-Worker Deployments",
+      "severity": "MEDIUM",
+      "category": "CWE-400 / Architectural Scaling",
+      "file_path": "backend/app/rate_limiter.py",
+      "line_numbers": "37-46, 56-68",
+      "status": "ARCHITECTURAL_LIMITATION",
+      "description": "SlidingWindowRateLimiter tracks request timestamps in a local Python dictionary in process memory (self._history). If Uvicorn is executed with multiple worker processes (--workers N) or across multiple container instances, rate limits are isolated per process, allowing clients to send N times the nominal quota.",
+      "empirical_evidence": "Process memory isolation confirmed. Multiple workers do not share history dictionaries.",
+      "remediation": "Deploy a distributed rate-limiting backend (such as Redis sliding-window counter) or enforce rate limits at the ingress/reverse proxy tier (Nginx limit_req or Cloudflare WAF)."
+    },
+    {
+      "id": "SEC-REAUDIT-03",
+      "title": "Split-Brain Model and Threshold State Inconsistency Across Multiple Workers",
+      "severity": "MEDIUM",
+      "category": "CWE-662 / State Concurrency",
+      "file_path": "backend/app/state.py",
+      "line_numbers": "40-58, 136-160, 220-256",
+      "status": "ARCHITECTURAL_LIMITATION",
+      "description": "PipelineState is a per-process singleton. In a multi-worker setup, an administrative threshold update or model retrain only updates the specific worker handling the request. Subsequent client requests dispatched to other workers will experience conflicting classification thresholds and stale models.",
+      "empirical_evidence": "State modification via set_threshold() modifies local memory and writes to disk, but does not notify sibling OS processes.",
+      "remediation": "Constrain production deployment to a single worker per container instance (--workers 1) and scale horizontally with immutable container pods, or implement inter-process messaging for state reloads."
+    },
+    {
+      "id": "SEC-REAUDIT-04",
+      "title": "Missing Rate Limiter on Administrative Dataset Reset Endpoint",
+      "severity": "LOW",
+      "category": "CWE-770 / Rate Limiting",
+      "file_path": "backend/app/routes/dataset.py",
+      "line_numbers": "100-112",
+      "status": "VERIFIED_VULNERABILITY",
+      "description": "POST /api/dataset/reset enforces administrative authentication (require_admin), but lacks rate limiting dependencies. An authenticated user or stolen credential can trigger continuous retraining cycles, exhausting server CPU.",
+      "empirical_evidence": "Inspected route decorator: @router.post('/dataset/reset') lacks dependencies=[Depends(limiter_...)] parameter.",
+      "remediation": "Attach dependencies=[Depends(limiter_retrain)] to POST /api/dataset/reset."
+    },
+    {
+      "id": "SEC-REAUDIT-05",
+      "title": "Frontend Dataset Explorer Omits Admin Key Input Causing 401 Failure",
+      "severity": "MEDIUM",
+      "category": "CWE-285 / Operational Usability",
+      "file_path": "frontend/src/pages/DatasetExplorer.tsx",
+      "line_numbers": "85, 104",
+      "status": "VERIFIED_OPERATIONAL_DEFECT",
+      "description": "DatasetExplorer.tsx calls api.uploadDataset(file) and api.resetDataset() without providing administrative credentials. While ModelSettings.tsx provides password fields for threshold and retraining, DatasetExplorer lacks any credential inputs, rendering CSV upload and dataset reset 100% inoperable in the UI.",
+      "empirical_evidence": "Invoking file upload or reset from the UI immediately yields HTTP 401 Unauthorized errors in browser telemetry.",
+      "remediation": "Introduce an admin key modal or input control in DatasetExplorer.tsx and forward credentials to api.uploadDataset and api.resetDataset."
+    },
+    {
+      "id": "SEC-REAUDIT-06",
+      "title": "Cleartext HTTP Transport Exposure Without Mandatory TLS/HTTPS",
+      "severity": "HIGH",
+      "category": "CWE-319 / Transport Security",
+      "file_path": "scripts/start_services.ps1, start.bat",
+      "line_numbers": "121",
+      "status": "DEPLOYMENT_REQUIREMENT",
+      "description": "Uvicorn is launched over unencrypted HTTP on port 8000. Administrative API keys (X-Admin-Key / Bearer) and threat payloads are vulnerable to interception and MITM tampering if exposed outside localhost without a TLS-terminating reverse proxy.",
+      "empirical_evidence": "Production launcher executes: uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 without SSL parameters.",
+      "remediation": "Mandate an HTTPS reverse proxy (Nginx, Caddy, AWS ALB, Traefik) terminating TLS 1.3 with HSTS enabled before public or network exposure."
+    },
+    {
+      "id": "SEC-REAUDIT-07",
+      "title": "Stateless Container Incompatibility for Threshold Configuration",
+      "severity": "MEDIUM",
+      "category": "CWE-668 / Data Persistence",
+      "file_path": "backend/app/state.py",
+      "line_numbers": "35-37, 145-156",
+      "status": "OPERATIONAL_RISK",
+      "description": "Decision threshold overrides are persisted to the local filesystem at artifacts/threshold_config.json. When deployed in ephemeral container environments (Docker, Kubernetes, Cloud Run), local disk writes are lost upon container recreation.",
+      "empirical_evidence": "Code writes directly to local file path without volume or external store abstraction.",
+      "remediation": "Ensure artifacts/ is backed by a Persistent Volume Claim (PVC) or store configuration in a managed key-value store or environment configuration."
+    },
+    {
+      "id": "SEC-REAUDIT-08",
+      "title": "Test Suite Brittleness Due to Relative Path Invocation in Model Hash Test",
+      "severity": "LOW",
+      "category": "CWE-703 / Quality Assurance",
+      "file_path": "tests/test_phase5_security.py",
+      "line_numbers": "276",
+      "status": "TEST_DEFECT",
+      "description": "test_production_model_sha256_uncompromised() hardcodes Path('artifacts/production_manifest.json') instead of PROJECT_ROOT / 'artifacts' / 'production_manifest.json', causing tests to fail when pytest is executed from the parent project directory.",
+      "empirical_evidence": "Pytest executed from workspace root failed with FileNotFoundError: artifacts/production_manifest.json.",
+      "remediation": "Use PROJECT_ROOT / 'artifacts' / 'production_manifest.json' to ensure directory-agnostic test execution."
+    }
+  ],
+  "verification_matrices": {
+    "authentication_and_authorization": {
+      "constant_time_comparison": "VERIFIED (secrets.compare_digest in auth.py:71)",
+      "missing_credentials_status": "401 Unauthorized (WWW-Authenticate: Bearer)",
+      "invalid_credentials_status": "401 Unauthorized",
+      "unconfigured_server_status": "403 Forbidden (Fails closed)",
+      "credential_embedding_in_frontend": "VERIFIED_ABSENT (No hardcoded keys in frontend/dist)",
+      "administrative_endpoint_coverage": {
+        "POST /api/model/threshold": "PROTECTED (require_admin + limiter_threshold)",
+        "POST /api/model/retrain": "PROTECTED (require_admin + limiter_retrain)",
+        "POST /api/dataset/upload": "PROTECTED (require_admin + limiter_upload)",
+        "POST /api/dataset/reset": "PROTECTED (require_admin, missing limiter)"
+      }
+    },
+    "rate_limiting_defense": {
+      "predict_endpoint": "60 requests / minute (Verified HTTP 429 + Retry-After)",
+      "threshold_endpoint": "10 requests / minute (Verified HTTP 429)",
+      "dataset_upload_endpoint": "5 requests / hour",
+      "model_retrain_endpoint": "2 requests / hour",
+      "x_forwarded_for_spoofing": "VULNERABLE (Bypassed when TRUST_PROXY=true)",
+      "multi_worker_sync": "UNSUPPORTED (In-process memory only)"
+    },
+    "production_configuration": {
+      "swagger_docs_gating": "VERIFIED (HTTP 404 when ENVIRONMENT=production)",
+      "redoc_gating": "VERIFIED (HTTP 404 when ENVIRONMENT=production)",
+      "openapi_gating": "VERIFIED (HTTP 404 when ENVIRONMENT=production)",
+      "cors_policy": "VERIFIED (Configurable via CORS_ORIGINS, wildcards rejected)",
+      "static_bundle_serving": "VERIFIED (Mounted at /assets and served at root)",
+      "vite_dev_server_exclusion": "VERIFIED (Excluded from production start.bat)"
+    },
+    "model_integrity": {
+      "production_model_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+      "manifest_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+      "sha256_match": true,
+      "model_family": "LogisticRegression",
+      "hyperparameters": {
+        "C": 2.0,
+        "max_iter": 1000,
+        "solver": "lbfgs"
+      },
+      "active_model_frozen_on_disk": true,
+      "threshold_persistence": "VERIFIED (artifacts/threshold_config.json survives reboot)",
+      "fallback_behavior": "VERIFIED (Falls back to Naive Bayes and logs status if artifact missing)"
+    },
+    "api_robustness_and_concurrency": {
+      "prediction_accuracy": "Spam and Ham correctly classified",
+      "empty_text_handling": "Graceful 200 with is_empty=True",
+      "oversized_csv_rejection": "HTTP 413 (Payload > 10MB)",
+      "non_csv_file_rejection": "HTTP 400 (Invalid file format)",
+      "oversized_text_rejection": "HTTP 422 (Pydantic max_length=50000 guard)",
+      "invalid_threshold_rejection": "HTTP 422 (Pydantic gt=0, lt=1 guard)",
+      "concurrency_stress_test": "50 concurrent requests passed with 100% 200 OK",
+      "generic_error_handling": "VERIFIED (No stack traces or sensitive strings leaked in HTTP 500)"
+    }
+  },
+  "production_deployment_checklist": [
+    {
+      "step": 1,
+      "requirement": "Reverse Proxy Deployment",
+      "action": "Deploy Nginx, Caddy, or AWS ALB in front of FastAPI.",
+      "criticality": "MANDATORY"
+    },
+    {
+      "step": 2,
+      "requirement": "TLS/HTTPS Encryption",
+      "action": "Provision TLS certificate; terminate TLS 1.3 at reverse proxy with HSTS enabled.",
+      "criticality": "MANDATORY"
+    },
+    {
+      "step": 3,
+      "requirement": "IP Header Hardening",
+      "action": "Set TRUST_PROXY=false OR configure the reverse proxy to overwrite client X-Forwarded-For headers.",
+      "criticality": "MANDATORY"
+    },
+    {
+      "step": 4,
+      "requirement": "Single-Worker Enforcement",
+      "action": "Run Uvicorn with a single worker (--workers 1) to prevent split-brain state and rate-limit fragmentation.",
+      "criticality": "MANDATORY"
+    },
+    {
+      "step": 5,
+      "requirement": "Secret Key Injection",
+      "action": "Set SENTINEL_ADMIN_KEY using a cryptographically secure 256-bit entropy token in production secrets manager.",
+      "criticality": "MANDATORY"
+    },
+    {
+      "step": 6,
+      "requirement": "Production Environment Flags",
+      "action": "Set ENVIRONMENT=production and CORS_ORIGINS to production FQDN.",
+      "criticality": "MANDATORY"
+    },
+    {
+      "step": 7,
+      "requirement": "Frontend Admin Key UI Fix",
+      "action": "Add Admin Key input prompt to DatasetExplorer.tsx before releasing dataset management to operations.",
+      "criticality": "HIGH_RECOMMENDATION"
+    },
+    {
+      "step": 8,
+      "requirement": "Persistent Storage Mount",
+      "action": "Mount persistent storage volume to artifacts/ to retain threshold updates.",
+      "criticality": "RECOMMENDED"
+    }
+  ],
+  "verdict": {
+    "status": "CONDITIONAL_APPROVAL",
+    "summary": "Application core logic is approved for production deployment ONLY under the condition that an external reverse proxy provides TLS termination and client IP sanitization, and Uvicorn is executed with a single worker process."
+  }
+}
+

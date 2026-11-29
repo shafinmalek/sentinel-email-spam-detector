@@ -1,0 +1,131 @@
+{
+  "stage": "Stage B: Public Corpus Integration",
+  "provenance_and_licensing": {
+    "spamassassin": {
+      "source": "spamassassin_public_corpus",
+      "official_url": "https://spamassassin.apache.org/old/publiccorpus/",
+      "license": "Open Public Research Corpus (ASF). Individual email copyrights remain with original senders.",
+      "usage_restrictions": "Strict prohibition against contacting recipients or running against live mail servers. Permitted for filter development and research.",
+      "archives": {
+        "easy_ham": {
+          "file": "20030228_easy_ham.tar.bz2",
+          "size_bytes": 1612216,
+          "sha256": "2b7b65904bcfcc31d2b5f51946f2d261370b257402cbbd62930b46ab83367438"
+        },
+        "spam": {
+          "file": "20030228_spam.tar.bz2",
+          "size_bytes": 1183768,
+          "sha256": "c08debc32413804949a866be45ef78195cec2cbafd1da744ed76cdb860589743"
+        }
+      }
+    },
+    "enron": {
+      "source": "enron_spam_aueb_ceas2006",
+      "official_url": "http://www2.aueb.gr/users/ion/data/enron-spam/",
+      "license": "Public Domain (FERC Federal Record) / Academic Research Corpus. Mandatory PII scrubbing required.",
+      "usage_restrictions": "High privacy risk. Real corporate communications. Must redact personal names, phones, employee IDs, and routing metadata.",
+      "archives": {
+        "enron1": {
+          "file": "enron1.tar.gz",
+          "size_bytes": 1802573,
+          "sha256": "3d6a1fcced6c30b1701a3fd04c6b912d7046208f6ef6f4fdcf022f64bdc6c32f"
+        }
+      }
+    }
+  },
+  "ingestion_summary": {
+    "baseline_accepted": 80,
+    "curated_expansion_accepted": 13,
+    "spamassassin_accepted": 978,
+    "enron_accepted": 1484,
+    "total_accepted_records": 2555,
+    "duplicates_filtered": 37,
+    "conflicts_filtered": 0,
+    "quarantined_records": 0
+  },
+  "pii_sanitization": {
+    "spamassassin": {
+      "total_records_processed": 3000,
+      "records_with_pii": 1580,
+      "pct_records_with_pii": 52.67,
+      "redactions_by_type": {
+        "email_address": 2978,
+        "phone_number": 225,
+        "credit_card": 2
+      },
+      "total_pii_elements_redacted": 3205
+    },
+    "enron": {
+      "total_records_processed": 5038,
+      "records_with_pii": 402,
+      "pct_records_with_pii": 7.98,
+      "redactions_by_type": {
+        "phone_number": 898,
+        "credit_card": 12,
+        "employee_id": 1
+      },
+      "total_pii_elements_redacted": 911
+    },
+    "total_records_processed": 8038,
+    "total_records_with_pii": 1982,
+    "total_pii_elements_redacted": 4116
+  },
+  "split_distribution": {
+    "train": {
+      "count": 1788,
+      "spam": 892,
+      "ham": 896
+    },
+    "val": {
+      "count": 383,
+      "spam": 191,
+      "ham": 192
+    },
+    "test": {
+      "count": 384,
+      "spam": 192,
+      "ham": 192
+    }
+  },
+  "class_distribution": {
+    "spam": 1275,
+    "ham": 1280,
+    "spam_ratio": 0.499,
+    "ham_ratio": 0.501
+  },
+  "category_distribution": {
+    "spam_enron": 748,
+    "business_enron": 736,
+    "general_ham_spamassassin": 498,
+    "spam_spamassassin": 480,
+    "baseline_legacy": 80,
+    "credential_phishing": 2,
+    "wire_invoice_fraud": 2,
+    "multilingual_business": 2,
+    "transactional_billing": 2,
+    "multilingual_phishing": 2,
+    "internal_business": 2,
+    "marketing_promotional": 1
+  },
+  "source_distribution": {
+    "enron_spam_aueb": 1484,
+    "spamassassin_public_corpus": 978,
+    "curated_baseline": 80,
+    "curated_modern": 13
+  },
+  "language_distribution": {
+    "en": 2551,
+    "de": 2,
+    "es": 2
+  },
+  "integrity_checks": {
+    "train_val_overlap": 0,
+    "train_test_overlap": 0,
+    "val_test_overlap": 0,
+    "leakage_status": "ZERO_LEAKAGE_VERIFIED"
+  },
+  "next_steps": [
+    "Review Stage B quality audit and approval.",
+    "STOP: Await explicit user authorization before model retraining or Stage C."
+  ]
+}

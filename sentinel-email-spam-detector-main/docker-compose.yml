@@ -1,0 +1,100 @@
+# ==============================================================================
+# SENTINEL Mail Threat Intelligence — Production Docker Compose Stack
+# ==============================================================================
+# Architecture:
+# - sentinel-proxy (Caddy): Terminates TLS 1.3, handles HSTS, exposes 80 & 443
+# - sentinel-api (FastAPI): Internal network only, port 8000 NOT published to host
+# - Persistent Volume: sentinel-artifacts for model weights & threshold state
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # TIER 1: Edge Reverse Proxy & Automated TLS Engine
+  # ----------------------------------------------------------------------------
+  sentinel-proxy:
+    image: caddy:2-alpine
+    container_name: sentinel-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN_NAME=${DOMAIN_NAME:-localhost}
+    volumes:
+      - ./deploy/caddy/Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - sentinel-internal
+    depends_on:
+      sentinel-api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+  # ----------------------------------------------------------------------------
+  # TIER 2: Hardened FastAPI ASGI Application
+  # ----------------------------------------------------------------------------
+  sentinel-api:
+    image: sentinel-api:v1.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinel-api
+    restart: unless-stopped
+    # CRITICAL: Do NOT expose or publish port 8000 to the host network!
+    # Accessible ONLY to sentinel-proxy via internal bridge network.
+    expose:
+      - "8000"
+    environment:
+      - ENVIRONMENT=production
+      - WEB_CONCURRENCY=1
+      - TRUST_PROXY=true
+      - TRUSTED_PROXIES=172.20.0.0/24,127.0.0.1,::1
+      - CORS_ORIGINS=https://${DOMAIN_NAME:-localhost}
+      - SENTINEL_ADMIN_KEY=${SENTINEL_ADMIN_KEY}
+      - SENTINEL_SPAM_THRESHOLD=${SENTINEL_SPAM_THRESHOLD:-0.50}
+    volumes:
+      - sentinel-artifacts:/app/artifacts
+    networks:
+      - sentinel-internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+
+# ------------------------------------------------------------------------------
+# Persistent Storage Volumes
+# ------------------------------------------------------------------------------
+volumes:
+  # Persistent volume for machine learning model artifacts & threshold state
+  sentinel-artifacts:
+    name: sentinel-artifacts
+  # Persistent volumes for automated ACME SSL/TLS certificates
+  caddy_data:
+    name: sentinel-caddy-data
+  caddy_config:
+    name: sentinel-caddy-config
+
+# ------------------------------------------------------------------------------
+# Isolated Internal Network
+# ------------------------------------------------------------------------------
+networks:
+  sentinel-internal:
+    name: sentinel-internal
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/24
+

@@ -1,0 +1,122 @@
+{
+  "report_metadata": {
+    "title": "SENTINEL — Phase 5: Production Security Hardening Report",
+    "timestamp": "2026-10-31T11:37:30+05:30",
+    "lead_engineer": "SENTINEL Advanced Security & Infrastructure Agent",
+    "scope": "Authentication, Authorization, Rate Limiting, Error Sanitization, Production Serving, Dependency Pinning, UI Hardening",
+    "deployment_verdict": "APPROVED_FOR_SECURE_PRODUCTION_DEPLOYMENT"
+  },
+  "summary": {
+    "total_findings_addressed": 12,
+    "critical_findings_resolved": 3,
+    "high_findings_resolved": 3,
+    "medium_findings_resolved": 4,
+    "low_findings_resolved": 2,
+    "remaining_findings_count": 1,
+    "total_test_count": 77,
+    "tests_passed": 77,
+    "tests_failed": 0,
+    "frontend_build_status": "SUCCESS"
+  },
+  "resolved_findings": [
+    {
+      "id": "SEC-CRIT-01",
+      "severity": "CRITICAL",
+      "status": "RESOLVED",
+      "title": "Unauthenticated Model Retraining and In-Memory State Displacement",
+      "resolution": "Enforced constant-time secret comparison via require_admin dependency (X-Admin-Key or Authorization Bearer) and sliding window rate limiting (2 req/hour)."
+    },
+    {
+      "id": "SEC-CRIT-02",
+      "severity": "CRITICAL",
+      "status": "RESOLVED",
+      "title": "Unauthenticated Dataset Upload Leading to Model Poisoning",
+      "resolution": "Guarded POST /api/dataset/upload and POST /api/dataset/reset with require_admin and sliding window rate limiting (5 req/hour)."
+    },
+    {
+      "id": "SEC-CRIT-03",
+      "severity": "CRITICAL",
+      "status": "RESOLVED",
+      "title": "Unauthenticated Spam Decision Threshold Manipulation",
+      "resolution": "Guarded POST /api/model/threshold with require_admin and rate limiting (10 req/min)."
+    },
+    {
+      "id": "SEC-HIGH-01",
+      "severity": "HIGH",
+      "status": "RESOLVED",
+      "title": "Information Leakage via Raw Exception Strings in HTTP 500 Responses",
+      "resolution": "Replaced all HTTPException(500, detail=str(ex)) instances with generic sanitized user messages and detailed server-side exception logging via logger.exception()."
+    },
+    {
+      "id": "SEC-HIGH-02",
+      "severity": "HIGH",
+      "status": "RESOLVED",
+      "title": "Complete Absence of Rate Limiting and DoS Protection",
+      "resolution": "Implemented high-performance thread-safe sliding window rate limiting on inference (60 req/min/IP), threshold (10 req/min), dataset upload (5 req/hr), and retrain (2 req/hr) with RFC 6585 Retry-After headers."
+    },
+    {
+      "id": "SEC-HIGH-03",
+      "severity": "HIGH",
+      "status": "RESOLVED",
+      "title": "Vite Development Server Invoked Instead of Compiled Production Build",
+      "resolution": "FastAPI now mounts and directly serves compiled static production assets from frontend/dist/, eliminating Vite dev server from production launcher."
+    },
+    {
+      "id": "SEC-MED-01",
+      "severity": "MEDIUM",
+      "status": "RESOLVED",
+      "title": "Hardcoded Localhost CORS Origins Without Environment Variable Support",
+      "resolution": "Introduced dynamic CORS configuration via CORS_ORIGINS environment variable, maintaining secure localhost fallbacks."
+    },
+    {
+      "id": "SEC-MED-02",
+      "severity": "MEDIUM",
+      "status": "RESOLVED",
+      "title": "Interactive Swagger UI and ReDoc Documentation Exposed Publicly",
+      "resolution": "Disabled docs_url, redoc_url, and openapi_url when ENVIRONMENT=production."
+    },
+    {
+      "id": "SEC-MED-03",
+      "severity": "MEDIUM",
+      "status": "RESOLVED",
+      "title": "Dynamic Threshold Adjustments Do Not Persist Across Server Restarts",
+      "resolution": "Persisted runtime threshold changes to artifacts/threshold_config.json, automatically loaded during cold server boot."
+    },
+    {
+      "id": "SEC-MED-04",
+      "severity": "MEDIUM",
+      "status": "RESOLVED",
+      "title": "Unpinned Dependencies and Unnecessary Streamlit Package in Production",
+      "resolution": "Pinned exact production dependencies in requirements.txt and pruned unused Streamlit package from core production dependencies."
+    },
+    {
+      "id": "SEC-LOW-01",
+      "severity": "LOW",
+      "status": "RESOLVED",
+      "title": "UI Explanatory Text Hardcodes 'Naive Bayes' Despite Logistic Regression Deployment",
+      "resolution": "Updated EmailAnalyzer.tsx badges, notice text, and metric headings to reflect active Logistic Regression engine and calibrated probability metrics."
+    },
+    {
+      "id": "SEC-LOW-02",
+      "severity": "LOW",
+      "status": "RESOLVED",
+      "title": "Decision Threshold Configuration Not Exposed in Dashboard UI",
+      "resolution": "Integrated active threshold monitoring and an administrative threshold configuration panel in ModelSettings.tsx protected by client-side admin key submission."
+    }
+  ],
+  "remaining_findings": [
+    {
+      "id": "SEC-LOW-03",
+      "severity": "LOW",
+      "category": "Privacy & Logging",
+      "title": "Potential PII Leakage in Access Logs via URL Query Parameters",
+      "description": "Searching dataset records passes the query string in GET /api/dataset/records?search=... which can be logged in web server access logs.",
+      "risk_posture": "Acceptable for administrative internal usage; documented in security guidelines."
+    }
+  ],
+  "model_integrity": {
+    "artifact_path": "artifacts/production_model.joblib",
+    "verified_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+    "integrity_status": "INTACT_AND_IDENTICAL"
+  }
+}

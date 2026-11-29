@@ -1,0 +1,67 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+
+# Secrets & Environment Files (CRITICAL: Never commit secrets)
+.env
+.env.*
+*.env
+!.env.example
+!.env.production.example
+
+# Streamlit local configurations
+.streamlit/
+
+# Testing & Coverage cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Saved models and checkpoints
+models/*.joblib
+models/*.pkl
+models/**/*.joblib
+models/**/*.pkl
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project runtime logs, scratch scripts, PID files
+logs/
+*.log
+*.pid
+*.tmp
+*.bak
+*.swp
+scratch/
+
+# Backup archives
+backups/
+
+# Raw, staging, and quarantined training datasets
+data/raw/
+data/staging/
+*quarantined*.csv
+quarantined_records_stage_b1.csv
+data/audit/quarantined_records_stage_b1.csv
+data/processed/quarantined_records.csv
+
+# IDE & Editor Configurations
+.vscode/
+.idea/
+.gemini/

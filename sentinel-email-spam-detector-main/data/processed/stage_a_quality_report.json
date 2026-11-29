@@ -1,0 +1,177 @@
+{
+  "baseline_preserved": true,
+  "expansion_records": [
+    {
+      "idx": 1,
+      "label": "spam",
+      "category": "credential_phishing",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 96,
+      "preview": "From: IT Helpdesk <admin-security-alert@sso-internal-portal.net> Subject: CRITIC..."
+    },
+    {
+      "idx": 2,
+      "label": "spam",
+      "category": "credential_phishing",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 64,
+      "preview": "From: DocuSign Signature Service <docusign-docs@electronic-sign-auth.com> Subjec..."
+    },
+    {
+      "idx": 3,
+      "label": "spam",
+      "category": "wire_invoice_fraud",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 101,
+      "preview": "From: James Thornton <ceo-office@holding-executive-board.co> Subject: Urgent: Co..."
+    },
+    {
+      "idx": 4,
+      "label": "spam",
+      "category": "wire_invoice_fraud",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 74,
+      "preview": "From: Global Freight Accounts <billing@fedex-overdue-customs.biz> Subject: FINAL..."
+    },
+    {
+      "idx": 5,
+      "label": "spam",
+      "category": "marketing_promotional",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 66,
+      "preview": "Subject: 70% OFF: Exclusive AI-Driven High Frequency Crypto Trading Bot!  Transf..."
+    },
+    {
+      "idx": 6,
+      "label": "spam",
+      "category": "multilingual_phishing",
+      "language": "es",
+      "source": "curated_modern",
+      "word_count": 73,
+      "preview": "De: Seguridad Banco Santander <notificaciones@santander-seguridad-online.es.biz>..."
+    },
+    {
+      "idx": 7,
+      "label": "spam",
+      "category": "multilingual_phishing",
+      "language": "de",
+      "source": "curated_modern",
+      "word_count": 59,
+      "preview": "Von: Deutsche Bank Sicherheitsabteilung <service@deutschebank-sicherheit-kunden...."
+    },
+    {
+      "idx": 8,
+      "label": "ham",
+      "category": "internal_business",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 113,
+      "preview": "From: Marcus Vance <m.vance@velora-cloud.io> To: Engineering Core <eng-core@velo..."
+    },
+    {
+      "idx": 9,
+      "label": "ham",
+      "category": "internal_business",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 76,
+      "preview": "From: Sarah Jenkins <sjenkins@enterprise-partners.com> Subject: Architecture Rev..."
+    },
+    {
+      "idx": 10,
+      "label": "ham",
+      "category": "transactional_billing",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 94,
+      "preview": "From: Amazon Web Services <no-reply-aws@amazon.com> Subject: Your AWS Monthly Bi..."
+    },
+    {
+      "idx": 11,
+      "label": "ham",
+      "category": "transactional_billing",
+      "language": "en",
+      "source": "curated_modern",
+      "word_count": 62,
+      "preview": "From: Stripe Billing <receipts@stripe.com> Subject: Receipt for your monthly Dat..."
+    },
+    {
+      "idx": 12,
+      "label": "ham",
+      "category": "multilingual_business",
+      "language": "es",
+      "source": "curated_modern",
+      "word_count": 74,
+      "preview": "De: Carlos Mendez <c.mendez@consultoria-it.es> Asunto: Resumen de la reuni\u00f3n de ..."
+    },
+    {
+      "idx": 13,
+      "label": "ham",
+      "category": "multilingual_business",
+      "language": "de",
+      "source": "curated_modern",
+      "word_count": 59,
+      "preview": "Von: Dr. Hans Weber <h.weber@it-sicherheit-berlin.de> Betreff: Protokoll unseres..."
+    }
+  ],
+  "metrics": {
+    "total_records": 93,
+    "class_distribution": {
+      "spam": 47,
+      "ham": 46
+    },
+    "split_counts": {
+      "train": {
+        "total": 65,
+        "spam": 33,
+        "ham": 32
+      },
+      "val": {
+        "total": 14,
+        "spam": 7,
+        "ham": 7
+      },
+      "test": {
+        "total": 14,
+        "spam": 7,
+        "ham": 7
+      }
+    },
+    "category_distribution": {
+      "baseline_legacy": 80,
+      "internal_business": 2,
+      "multilingual_business": 2,
+      "credential_phishing": 2,
+      "wire_invoice_fraud": 2,
+      "multilingual_phishing": 2,
+      "transactional_billing": 2,
+      "marketing_promotional": 1
+    },
+    "language_distribution": {
+      "en": 89,
+      "es": 2,
+      "de": 2
+    },
+    "source_distribution": {
+      "curated_baseline": 80,
+      "curated_modern": 13
+    },
+    "char_stats": {
+      "mean": 187.9784946236559,
+      "std": 175.6597488287478,
+      "min": 85,
+      "max": 827
+    },
+    "word_stats": {
+      "mean": 27.204301075268816,
+      "std": 21.592349258870932,
+      "min": 13,
+      "max": 113
+    }
+  }
+}

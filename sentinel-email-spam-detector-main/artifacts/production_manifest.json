@@ -1,0 +1,51 @@
+{
+  "artifact_name": "production_model.joblib",
+  "model_family": "LogisticRegression",
+  "hyperparameters": {
+    "C": 2.0,
+    "max_iter": 1000,
+    "solver": "lbfgs",
+    "random_state": 42
+  },
+  "vectorizer": {
+    "max_features": 5000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sublinear_tf": true,
+    "token_pattern": "(?u)\\b\\w+\\b",
+    "lowercase": true
+  },
+  "source_candidate_path": "models\\candidates\\logistic_regression.joblib",
+  "sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+  "size_bytes": 262880,
+  "stage_c_validation_metrics": {
+    "accuracy": 0.9556,
+    "roc_auc": 0.9958,
+    "f1_score": 0.9572
+  },
+  "stage_d_test_metrics": {
+    "roc_auc": 0.9921,
+    "t50": {
+      "accuracy": 0.9634,
+      "f1": 0.9635,
+      "fpr": 0.0417,
+      "fnr": 0.0314
+    },
+    "t60": {
+      "accuracy": 0.9556,
+      "f1": 0.9542,
+      "fpr": 0.0156,
+      "fnr": 0.0733
+    },
+    "t65": {
+      "accuracy": 0.9426,
+      "f1": 0.9399,
+      "fpr": 0.0156,
+      "fnr": 0.0995
+    }
+  },
+  "default_operating_threshold": 0.5,
+  "conservative_operating_threshold": 0.6
+}

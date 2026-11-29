@@ -1,0 +1,860 @@
+{
+  "metadata": {
+    "stage": "SENTINEL Phase 2 \u2014 Stage D: Final Held-Out Test Evaluation",
+    "timestamp": "2026-10-31T05:24:53Z",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "sklearn_version": "1.9.1",
+    "joblib_version": "1.6.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "candidate_evaluated": "Logistic Regression (C=2.0)",
+    "candidate_artifact": "logistic_regression.joblib",
+    "test_dataset": {
+      "path": "C:\\Users\\bhavs\\OneDrive\\Desktop\\Project\\EMAIL SPAM DETECTION\\email-spam-detector\\data\\processed\\test_unified.csv",
+      "sha256": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+      "total_samples": 383,
+      "ham_samples": 192,
+      "spam_samples": 191
+    },
+    "zero_leakage_certification": true
+  },
+  "evaluation_metrics": {
+    "threshold_0.50": {
+      "threshold": 0.5,
+      "accuracy": 0.9634464751958225,
+      "precision": 0.9585492227979274,
+      "recall": 0.9685863874345549,
+      "f1": 0.9635416666666666,
+      "roc_auc": 0.9920920593368238,
+      "fpr": 0.041666666666666664,
+      "fnr": 0.031413612565445025,
+      "confusion_matrix": {
+        "tn": 184,
+        "fp": 8,
+        "fn": 6,
+        "tp": 185
+      },
+      "bootstrap_ci_95": {
+        "accuracy_ci_95": [
+          0.9451697127937336,
+          0.97911227154047
+        ],
+        "precision_ci_95": [
+          0.9289249456127628,
+          0.9840446639648768
+        ],
+        "recall_ci_95": [
+          0.9428571428571428,
+          0.9897972133015642
+        ],
+        "f1_ci_95": [
+          0.9441847473041444,
+          0.9804908452131612
+        ]
+      },
+      "classification_report": {
+        "ham": {
+          "precision": 0.968421052631579,
+          "recall": 0.9583333333333334,
+          "f1-score": 0.9633507853403142,
+          "support": 192.0
+        },
+        "spam": {
+          "precision": 0.9585492227979274,
+          "recall": 0.9685863874345549,
+          "f1-score": 0.9635416666666666,
+          "support": 191.0
+        },
+        "accuracy": 0.9634464751958225,
+        "macro avg": {
+          "precision": 0.9634851377147532,
+          "recall": 0.9634598603839442,
+          "f1-score": 0.9634462260034904,
+          "support": 383.0
+        },
+        "weighted avg": {
+          "precision": 0.9634980252210634,
+          "recall": 0.9634464751958225,
+          "f1-score": 0.9634459768111583,
+          "support": 383.0
+        }
+      }
+    },
+    "threshold_0.60": {
+      "threshold": 0.6,
+      "accuracy": 0.9556135770234987,
+      "precision": 0.9833333333333333,
+      "recall": 0.9267015706806283,
+      "f1": 0.954177897574124,
+      "roc_auc": 0.9920920593368238,
+      "fpr": 0.015625,
+      "fnr": 0.07329842931937172,
+      "confusion_matrix": {
+        "tn": 189,
+        "fp": 3,
+        "fn": 14,
+        "tp": 177
+      },
+      "bootstrap_ci_95": {
+        "accuracy_ci_95": [
+          0.9347258485639687,
+          0.9738903394255874
+        ],
+        "precision_ci_95": [
+          0.9625463896437859,
+          1.0
+        ],
+        "recall_ci_95": [
+          0.8888888888888888,
+          0.9609850359373159
+        ],
+        "f1_ci_95": [
+          0.9319341980009519,
+          0.9733665833805575
+        ]
+      },
+      "classification_report": {
+        "ham": {
+          "precision": 0.9310344827586207,
+          "recall": 0.984375,
+          "f1-score": 0.9569620253164557,
+          "support": 192.0
+        },
+        "spam": {
+          "precision": 0.9833333333333333,
+          "recall": 0.9267015706806283,
+          "f1-score": 0.954177897574124,
+          "support": 191.0
+        },
+        "accuracy": 0.9556135770234987,
+        "macro avg": {
+          "precision": 0.957183908045977,
+          "recall": 0.9555382853403142,
+          "f1-score": 0.9555699614452898,
+          "support": 383.0
+        },
+        "weighted avg": {
+          "precision": 0.9571156327841301,
+          "recall": 0.9556135770234987,
+          "f1-score": 0.9555735960768073,
+          "support": 383.0
+        }
+      }
+    },
+    "threshold_0.65": {
+      "threshold": 0.65,
+      "accuracy": 0.9425587467362925,
+      "precision": 0.9828571428571429,
+      "recall": 0.900523560209424,
+      "f1": 0.9398907103825137,
+      "roc_auc": 0.9920920593368238,
+      "fpr": 0.015625,
+      "fnr": 0.09947643979057591,
+      "confusion_matrix": {
+        "tn": 189,
+        "fp": 3,
+        "fn": 19,
+        "tp": 172
+      },
+      "bootstrap_ci_95": {
+        "accuracy_ci_95": [
+          0.9164490861618799,
+          0.9634464751958225
+        ],
+        "precision_ci_95": [
+          0.9613151640482731,
+          1.0
+        ],
+        "recall_ci_95": [
+          0.8563664390811898,
+          0.9418065998329156
+        ],
+        "f1_ci_95": [
+          0.9135785785785785,
+          0.9629629629629629
+        ]
+      },
+      "classification_report": {
+        "ham": {
+          "precision": 0.9086538461538461,
+          "recall": 0.984375,
+          "f1-score": 0.945,
+          "support": 192.0
+        },
+        "spam": {
+          "precision": 0.9828571428571429,
+          "recall": 0.900523560209424,
+          "f1-score": 0.9398907103825137,
+          "support": 191.0
+        },
+        "accuracy": 0.9425587467362925,
+        "macro avg": {
+          "precision": 0.9457554945054945,
+          "recall": 0.942449280104712,
+          "f1-score": 0.9424453551912568,
+          "support": 383.0
+        },
+        "weighted avg": {
+          "precision": 0.9456586233609732,
+          "recall": 0.9425587467362925,
+          "f1-score": 0.9424520252821412,
+          "support": 383.0
+        }
+      }
+    }
+  },
+  "validation_vs_test_comparison": {
+    "val_auc": 0.9958278795811518,
+    "val_accuracy_t50": 0.9556135770234987,
+    "val_f1_t50": 0.9571788413098237,
+    "val_fpr_t50": 0.08333333333333333,
+    "val_fnr_t50": 0.005235602094240838
+  },
+  "subgroup_robustness": {
+    "threshold_0.60": {
+      "Legitimate Billing & Account-Security": {
+        "sample_size": 20,
+        "ham_count": 20,
+        "spam_count": 0,
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Sufficient sample size"
+      },
+      "Credential Phishing": {
+        "sample_size": 2,
+        "ham_count": 0,
+        "spam_count": 2,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Limited sample size (interpret with caution)"
+      },
+      "Business Email Compromise (BEC)": {
+        "sample_size": 21,
+        "ham_count": 0,
+        "spam_count": 21,
+        "accuracy": 0.9047619047619048,
+        "precision": 1.0,
+        "recall": 0.9047619047619048,
+        "f1": 0.95,
+        "fp": 0,
+        "fn": 2,
+        "note": "Sufficient sample size"
+      },
+      "Promotional Spam": {
+        "sample_size": 94,
+        "ham_count": 0,
+        "spam_count": 94,
+        "accuracy": 0.9787234042553191,
+        "precision": 1.0,
+        "recall": 0.9787234042553191,
+        "f1": 0.989247311827957,
+        "fp": 0,
+        "fn": 2,
+        "note": "Sufficient sample size"
+      },
+      "Multilingual Emails": {
+        "sample_size": 0,
+        "ham_count": 0,
+        "spam_count": 0,
+        "accuracy": null,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fp": 0,
+        "fn": 0,
+        "note": "Insufficient sample size (N=0 in test partition). No statistical robustness claim can be made."
+      },
+      "Short Messages (<20 words)": {
+        "sample_size": 20,
+        "ham_count": 9,
+        "spam_count": 11,
+        "accuracy": 0.8,
+        "precision": 0.8888888888888888,
+        "recall": 0.7272727272727273,
+        "f1": 0.8,
+        "fp": 1,
+        "fn": 3,
+        "note": "Sufficient sample size"
+      },
+      "Long Enterprise Emails (>300 words)": {
+        "sample_size": 74,
+        "ham_count": 38,
+        "spam_count": 36,
+        "accuracy": 0.972972972972973,
+        "precision": 1.0,
+        "recall": 0.9444444444444444,
+        "f1": 0.9714285714285714,
+        "fp": 0,
+        "fn": 2,
+        "note": "Sufficient sample size"
+      }
+    },
+    "threshold_0.65": {
+      "Legitimate Billing & Account-Security": {
+        "sample_size": 20,
+        "ham_count": 20,
+        "spam_count": 0,
+        "accuracy": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Sufficient sample size"
+      },
+      "Credential Phishing": {
+        "sample_size": 2,
+        "ham_count": 0,
+        "spam_count": 2,
+        "accuracy": 0.5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "fp": 0,
+        "fn": 1,
+        "note": "Limited sample size (interpret with caution)"
+      },
+      "Business Email Compromise (BEC)": {
+        "sample_size": 21,
+        "ham_count": 0,
+        "spam_count": 21,
+        "accuracy": 0.8571428571428571,
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1": 0.9230769230769231,
+        "fp": 0,
+        "fn": 3,
+        "note": "Sufficient sample size"
+      },
+      "Promotional Spam": {
+        "sample_size": 94,
+        "ham_count": 0,
+        "spam_count": 94,
+        "accuracy": 0.9574468085106383,
+        "precision": 1.0,
+        "recall": 0.9574468085106383,
+        "f1": 0.9782608695652174,
+        "fp": 0,
+        "fn": 4,
+        "note": "Sufficient sample size"
+      },
+      "Multilingual Emails": {
+        "sample_size": 0,
+        "ham_count": 0,
+        "spam_count": 0,
+        "accuracy": null,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fp": 0,
+        "fn": 0,
+        "note": "Insufficient sample size (N=0 in test partition). No statistical robustness claim can be made."
+      },
+      "Short Messages (<20 words)": {
+        "sample_size": 20,
+        "ham_count": 9,
+        "spam_count": 11,
+        "accuracy": 0.8,
+        "precision": 0.8888888888888888,
+        "recall": 0.7272727272727273,
+        "f1": 0.8,
+        "fp": 1,
+        "fn": 3,
+        "note": "Sufficient sample size"
+      },
+      "Long Enterprise Emails (>300 words)": {
+        "sample_size": 74,
+        "ham_count": 38,
+        "spam_count": 36,
+        "accuracy": 0.9459459459459459,
+        "precision": 1.0,
+        "recall": 0.8888888888888888,
+        "f1": 0.9411764705882353,
+        "fp": 0,
+        "fn": 4,
+        "note": "Sufficient sample size"
+      }
+    }
+  },
+  "error_analysis": {
+    "T_0.60": [
+      {
+        "id": "spamassa_72681589db7a",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5420082741885999,
+        "threshold": 0.6,
+        "category": "spam_spamassassin",
+        "word_count": 111,
+        "redacted_snippet": "Subject: Powerball Results Saturday September 14, 2002 Estimated Jackpot $100 Million  Would you like to know what the Powerball Winning Lottery Numbers will be in the Morning, If so Just Follow This ",
+        "diagnostic": "Spam detected at base threshold (P=0.542 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "enronspa_ccffc2d5fa4c",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5919754074078263,
+        "threshold": 0.6,
+        "category": "spam_enron",
+        "word_count": 27,
+        "redacted_snippet": "Subject: hey  tuscany selfish avert fitch canto vibrant midshipman compendia\r adjutant coleman gnomon lay stress patriot print adventurous\r alva dowager chopin bridge codebreak counterfeit funereal th",
+        "diagnostic": "Spam detected at base threshold (P=0.592 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "spamassa_f8fa89a8c713",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5411331060736808,
+        "threshold": 0.6,
+        "category": "spam_spamassassin",
+        "word_count": 44,
+        "redacted_snippet": "Subject: I just put my webcam on 4u hunnie=)  Wanna see sexually curious teens playing with each other on webcam?  http://www.yourtastybaby.net  <----- our webcam link=)  me and my dorm mate are eatin",
+        "diagnostic": "Spam detected at base threshold (P=0.541 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "curatedb_242679933d61",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.46464354795344043,
+        "threshold": 0.6,
+        "category": "baseline_legacy",
+        "word_count": 16,
+        "redacted_snippet": "Urgent wire transfer approval needed: Please review the attached wire authorization doc and confirm payment release.",
+        "diagnostic": "Ultra-brief spam email (<20 words) with minimal lexical token mass, evading n-gram detection."
+      },
+      {
+        "id": "enronspa_e052c9ba5b94",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.1345465817228671,
+        "threshold": 0.6,
+        "category": "spam_enron",
+        "word_count": 15,
+        "redacted_snippet": "Subject: re : re : re : your document  please read the attached file .",
+        "diagnostic": "Ultra-brief spam email (<20 words) with minimal lexical token mass, evading n-gram detection."
+      },
+      {
+        "id": "enronspa_2f9e6cb60aa9",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5602612917497105,
+        "threshold": 0.6,
+        "category": "spam_enron",
+        "word_count": 301,
+        "redacted_snippet": "Subject: from brand names to generics , from overexpenditures to great sav . vings .  tensions , pressure and afflictions . there are a lot of challenges in our\r lives . hovv to balance them ?\r we pro",
+        "diagnostic": "Spam detected at base threshold (P=0.560 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "spamassa_bc006a0cd80a",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5858838254782354,
+        "threshold": 0.6,
+        "category": "spam_spamassassin",
+        "word_count": 47,
+        "redacted_snippet": "Subject: English Well for you?  Hallo,   I found yours Email ID in Directoric. I have been from Russian and for a man like you have I been lookink.   http://www.easygoingcompanion.com/?oc=6120        ",
+        "diagnostic": "Spam detected at base threshold (P=0.586 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "enronspa_bb805112042b",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5804286478150968,
+        "threshold": 0.6,
+        "category": "spam_enron",
+        "word_count": 44,
+        "redacted_snippet": "Subject: contemporary course to decrease mass !  our tablets is an innovative fat - banding appendix that\r removes grease from the food you sup ! developed with\r the potent grease - binding fibre , th",
+        "diagnostic": "Spam detected at base threshold (P=0.580 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "spamassa_301002c12953",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5906077763729493,
+        "threshold": 0.6,
+        "category": "spam_spamassassin",
+        "word_count": 2976,
+        "redacted_snippet": "Subject: Free Excerpt;  Baby Makers, Loser Choosers, & Welfare Abusers...Images of My America!  Foreword  After thirty?three years of being a black man living in \"Ghetto America,\" an environment notor",
+        "diagnostic": "Spam detected at base threshold (P=0.591 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "spamassa_6b1f17ca4c68",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.4279948466327473,
+        "threshold": 0.6,
+        "category": "spam_spamassassin",
+        "word_count": 59,
+        "redacted_snippet": "Subject: [ILUG] \ufffd\ufffd\ufffd\ufffd\ufffd~\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdX\ufffd\ufffd  **********************                               \u00b0\u04f7~\uc93d\u01e5X                             **********************        MA\u0230\u04e5\u03bf\uc93d\u01e4\u04efHC     x_U\u0170\u04e5\u03bf\uc93d\u01ee\u05e5AAXU\u0630\u04f7~\u0768DII     \u06ad\u033e\u05a6ZqTB\u0726",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "enronspa_357a9cb1546d",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.37797796005026824,
+        "threshold": 0.6,
+        "category": "spam_enron",
+        "word_count": 27,
+        "redacted_snippet": "Subject: re : i know what you need  goodbye\r dramaturgy concavekrakatoa antares waffleheartbreak\r graph arroyobrook appear mingleexchange\r octagonal broughtcustodian thou inimicalamide\r discern basket",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "enronspa_73d481c9cc8a",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.3780946354249463,
+        "threshold": 0.6,
+        "category": "spam_enron",
+        "word_count": 86,
+        "redacted_snippet": "Subject: meeting tommorow at 11 - 00  remove\r hideaway coreycloy council wingmenvitro\r hectic can didn ' taspersion\r avocation bournbefogging huffman walgreenfrighten\r brainwash two afternooncirculate",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "spamassa_9ea22d12fb1f",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.47564214948406414,
+        "threshold": 0.6,
+        "category": "spam_spamassassin",
+        "word_count": 29,
+        "redacted_snippet": "Subject: Sunfrom lighting \u60a8\u7684\u6ee1\u610f\u662f\u6211\u4eec\u8ffd\u6c42\u7684\u76ee\u6807  Sunfrom lighting WEBSITE: www.chinalightingmarket.com TEL: 00-86-[PHONE_REDACTED] FAX: 00-86-[PHONE_REDACTED] MOBILE :(00-86) [PHONE_REDACTED] MR. DAVID E-MAIL:",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "curatedb_6736ce462f59",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5817078377399992,
+        "threshold": 0.6,
+        "category": "baseline_legacy",
+        "word_count": 15,
+        "redacted_snippet": "Your DHL shipment #94827103 is pending customs clearance. Pay customs duty tax online at http://dhl-customs-clearance-auth.com",
+        "diagnostic": "Spam detected at base threshold (P=0.582 >= 0.50), but filtered out by strict threshold T=0.60."
+      },
+      {
+        "id": "spamassa_a094574ffb2a",
+        "error_type": "False Positive",
+        "true_label": "ham",
+        "predicted_label": "spam",
+        "spam_probability": 0.7670262141251273,
+        "threshold": 0.6,
+        "category": "general_ham_spamassassin",
+        "word_count": 233,
+        "redacted_snippet": "Subject: Documentum Acquires E-Room, Melding Content, Collaboration  Don't know much about eRoom - but there is the magic phrase 'collaborate in real-time'... Groove really has people running scared. ",
+        "diagnostic": "Corporate M&A / tech acquisition press release containing high density of commercial buzzwords."
+      },
+      {
+        "id": "enronspa_e679ad6c8a2b",
+        "error_type": "False Positive",
+        "true_label": "ham",
+        "predicted_label": "spam",
+        "spam_probability": 0.781366373944383,
+        "threshold": 0.6,
+        "category": "business_enron",
+        "word_count": 171,
+        "redacted_snippet": "Subject: jeff ' s corner - - a message from the ceo on the intranet  as much as i ' d like to , i can ' t get to every floor or to every location across enron to talk with you about what is going on a",
+        "diagnostic": "Benign internal broadcast mentioning executive titles ('ceo'), triggering executive impersonation priors."
+      },
+      {
+        "id": "curatedb_11eb34e5832f",
+        "error_type": "False Positive",
+        "true_label": "ham",
+        "predicted_label": "spam",
+        "spam_probability": 0.6713191225885093,
+        "threshold": 0.6,
+        "category": "baseline_legacy",
+        "word_count": 18,
+        "redacted_snippet": "Dear student, grades for Midterm Exam 1 have been posted on the student portal. Class average was 82%.",
+        "diagnostic": "Short administrative notification with formal salutation ('Dear student') and percentage symbol."
+      }
+    ],
+    "T_0.65": [
+      {
+        "id": "spamassa_72681589db7a",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5420082741885999,
+        "threshold": 0.65,
+        "category": "spam_spamassassin",
+        "word_count": 111,
+        "redacted_snippet": "Subject: Powerball Results Saturday September 14, 2002 Estimated Jackpot $100 Million  Would you like to know what the Powerball Winning Lottery Numbers will be in the Morning, If so Just Follow This ",
+        "diagnostic": "Spam detected at base threshold (P=0.542 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "enronspa_ccffc2d5fa4c",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5919754074078263,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 27,
+        "redacted_snippet": "Subject: hey  tuscany selfish avert fitch canto vibrant midshipman compendia\r adjutant coleman gnomon lay stress patriot print adventurous\r alva dowager chopin bridge codebreak counterfeit funereal th",
+        "diagnostic": "Spam detected at base threshold (P=0.592 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "spamassa_f8fa89a8c713",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5411331060736808,
+        "threshold": 0.65,
+        "category": "spam_spamassassin",
+        "word_count": 44,
+        "redacted_snippet": "Subject: I just put my webcam on 4u hunnie=)  Wanna see sexually curious teens playing with each other on webcam?  http://www.yourtastybaby.net  <----- our webcam link=)  me and my dorm mate are eatin",
+        "diagnostic": "Spam detected at base threshold (P=0.541 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "curatedb_242679933d61",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.46464354795344043,
+        "threshold": 0.65,
+        "category": "baseline_legacy",
+        "word_count": 16,
+        "redacted_snippet": "Urgent wire transfer approval needed: Please review the attached wire authorization doc and confirm payment release.",
+        "diagnostic": "Ultra-brief spam email (<20 words) with minimal lexical token mass, evading n-gram detection."
+      },
+      {
+        "id": "enronspa_2aa1f7c8d723",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.6009834510844532,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 68,
+        "redacted_snippet": "Subject: important account no[BANK_DETAILS_REDACTED] from suntrust bank  in 1822 in 1980 be sure graduation lockerbie blame review whats going on in 1938 all round shannon elisabeth pregnancy stars te",
+        "diagnostic": "Spam detected at base threshold (P=0.601 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "enronspa_600639a5280a",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.6149217811087818,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 202,
+        "redacted_snippet": "Subject: my phone number  hey , whats up ? my friend jessica told me today by\r phone that she tried to email me but she couldn ' t\r for some reason . . . i don ' t know if you ever got my\r i sent you ",
+        "diagnostic": "Spam detected at base threshold (P=0.615 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "enronspa_1b5d394642db",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.6413444791725474,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 268,
+        "redacted_snippet": "Subject: keep up with life  absolutely incredible\r feel the energy and recapture your youth\r for many , this is a powerful second chance\r press here to read\r about\r this common element can change the ",
+        "diagnostic": "Spam detected at base threshold (P=0.641 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "enronspa_e052c9ba5b94",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.1345465817228671,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 15,
+        "redacted_snippet": "Subject: re : re : re : your document  please read the attached file .",
+        "diagnostic": "Ultra-brief spam email (<20 words) with minimal lexical token mass, evading n-gram detection."
+      },
+      {
+        "id": "enronspa_2f9e6cb60aa9",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5602612917497105,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 301,
+        "redacted_snippet": "Subject: from brand names to generics , from overexpenditures to great sav . vings .  tensions , pressure and afflictions . there are a lot of challenges in our\r lives . hovv to balance them ?\r we pro",
+        "diagnostic": "Spam detected at base threshold (P=0.560 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "spamassa_bc006a0cd80a",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5858838254782354,
+        "threshold": 0.65,
+        "category": "spam_spamassassin",
+        "word_count": 47,
+        "redacted_snippet": "Subject: English Well for you?  Hallo,   I found yours Email ID in Directoric. I have been from Russian and for a man like you have I been lookink.   http://www.easygoingcompanion.com/?oc=6120        ",
+        "diagnostic": "Spam detected at base threshold (P=0.586 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "enronspa_dce8ed825078",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.6423089434263722,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 1305,
+        "redacted_snippet": "Subject: miningnews . net newsletter - friday , january 23 , 2004  friday , january 23 , 2004 miningnews . net\r to allow you to read the stories below , we have arranged a complimentary one month subs",
+        "diagnostic": "Spam detected at base threshold (P=0.642 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "enronspa_bb805112042b",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5804286478150968,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 44,
+        "redacted_snippet": "Subject: contemporary course to decrease mass !  our tablets is an innovative fat - banding appendix that\r removes grease from the food you sup ! developed with\r the potent grease - binding fibre , th",
+        "diagnostic": "Spam detected at base threshold (P=0.580 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "spamassa_301002c12953",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5906077763729493,
+        "threshold": 0.65,
+        "category": "spam_spamassassin",
+        "word_count": 2976,
+        "redacted_snippet": "Subject: Free Excerpt;  Baby Makers, Loser Choosers, & Welfare Abusers...Images of My America!  Foreword  After thirty?three years of being a black man living in \"Ghetto America,\" an environment notor",
+        "diagnostic": "Spam detected at base threshold (P=0.591 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "spamassa_6b1f17ca4c68",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.4279948466327473,
+        "threshold": 0.65,
+        "category": "spam_spamassassin",
+        "word_count": 59,
+        "redacted_snippet": "Subject: [ILUG] \ufffd\ufffd\ufffd\ufffd\ufffd~\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdX\ufffd\ufffd  **********************                               \u00b0\u04f7~\uc93d\u01e5X                             **********************        MA\u0230\u04e5\u03bf\uc93d\u01e4\u04efHC     x_U\u0170\u04e5\u03bf\uc93d\u01ee\u05e5AAXU\u0630\u04f7~\u0768DII     \u06ad\u033e\u05a6ZqTB\u0726",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "enronspa_357a9cb1546d",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.37797796005026824,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 27,
+        "redacted_snippet": "Subject: re : i know what you need  goodbye\r dramaturgy concavekrakatoa antares waffleheartbreak\r graph arroyobrook appear mingleexchange\r octagonal broughtcustodian thou inimicalamide\r discern basket",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "enronspa_73d481c9cc8a",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.3780946354249463,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 86,
+        "redacted_snippet": "Subject: meeting tommorow at 11 - 00  remove\r hideaway coreycloy council wingmenvitro\r hectic can didn ' taspersion\r avocation bournbefogging huffman walgreenfrighten\r brainwash two afternooncirculate",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "enronspa_d93c3257d730",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.6427385750565243,
+        "threshold": 0.65,
+        "category": "spam_enron",
+        "word_count": 329,
+        "redacted_snippet": "Subject: re : network at wed , 11 aug 2004 18 : 51 : 29 - 0600  kttihkefi iewmeh ckusty ncibynqrb ohgruv majpgb\r wed , 11 aug 2004 18 : 51 : 29 - 0600 a pprov\r a l account statement\r security control ",
+        "diagnostic": "Spam detected at base threshold (P=0.643 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "spamassa_9ea22d12fb1f",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.47564214948406414,
+        "threshold": 0.65,
+        "category": "spam_spamassassin",
+        "word_count": 29,
+        "redacted_snippet": "Subject: Sunfrom lighting \u60a8\u7684\u6ee1\u610f\u662f\u6211\u4eec\u8ffd\u6c42\u7684\u76ee\u6807  Sunfrom lighting WEBSITE: www.chinalightingmarket.com TEL: 00-86-[PHONE_REDACTED] FAX: 00-86-[PHONE_REDACTED] MOBILE :(00-86) [PHONE_REDACTED] MR. DAVID E-MAIL:",
+        "diagnostic": "Conversational prose or bayesian poisoning with mixed neutral vocabulary."
+      },
+      {
+        "id": "curatedb_6736ce462f59",
+        "error_type": "False Negative",
+        "true_label": "spam",
+        "predicted_label": "ham",
+        "spam_probability": 0.5817078377399992,
+        "threshold": 0.65,
+        "category": "baseline_legacy",
+        "word_count": 15,
+        "redacted_snippet": "Your DHL shipment #94827103 is pending customs clearance. Pay customs duty tax online at http://dhl-customs-clearance-auth.com",
+        "diagnostic": "Spam detected at base threshold (P=0.582 >= 0.50), but filtered out by strict threshold T=0.65."
+      },
+      {
+        "id": "spamassa_a094574ffb2a",
+        "error_type": "False Positive",
+        "true_label": "ham",
+        "predicted_label": "spam",
+        "spam_probability": 0.7670262141251273,
+        "threshold": 0.65,
+        "category": "general_ham_spamassassin",
+        "word_count": 233,
+        "redacted_snippet": "Subject: Documentum Acquires E-Room, Melding Content, Collaboration  Don't know much about eRoom - but there is the magic phrase 'collaborate in real-time'... Groove really has people running scared. ",
+        "diagnostic": "Corporate M&A / tech acquisition press release containing high density of commercial buzzwords."
+      },
+      {
+        "id": "enronspa_e679ad6c8a2b",
+        "error_type": "False Positive",
+        "true_label": "ham",
+        "predicted_label": "spam",
+        "spam_probability": 0.781366373944383,
+        "threshold": 0.65,
+        "category": "business_enron",
+        "word_count": 171,
+        "redacted_snippet": "Subject: jeff ' s corner - - a message from the ceo on the intranet  as much as i ' d like to , i can ' t get to every floor or to every location across enron to talk with you about what is going on a",
+        "diagnostic": "Benign internal broadcast mentioning executive titles ('ceo'), triggering executive impersonation priors."
+      },
+      {
+        "id": "curatedb_11eb34e5832f",
+        "error_type": "False Positive",
+        "true_label": "ham",
+        "predicted_label": "spam",
+        "spam_probability": 0.6713191225885093,
+        "threshold": 0.65,
+        "category": "baseline_legacy",
+        "word_count": 18,
+        "redacted_snippet": "Dear student, grades for Midterm Exam 1 have been posted on the student portal. Class average was 82%.",
+        "diagnostic": "Short administrative notification with formal salutation ('Dear student') and percentage symbol."
+      }
+    ]
+  }
+}

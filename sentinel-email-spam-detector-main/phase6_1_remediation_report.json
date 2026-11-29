@@ -1,0 +1,145 @@
+{
+  "remediation_metadata": {
+    "phase": "Phase 6.1: Controlled Security Remediation",
+    "date": "2026-11-03",
+    "remediation_lead": "SENTINEL Lead Security & Hardening Agent",
+    "target_system": "SENTINEL // Mail Threat Intelligence API",
+    "version": "1.0.0",
+    "remediation_status": "COMPLETED_AND_VERIFIED",
+    "final_verdict": "APPROVED_FOR_CONTAINERIZED_PRODUCTION_DEPLOYMENT"
+  },
+  "executive_summary": {
+    "total_findings_addressed": 7,
+    "high_severity_remediated": 2,
+    "medium_severity_remediated": 3,
+    "low_severity_remediated": 2,
+    "test_suite_status": "83/83 PASSED (100% Pass Rate across root and subfolder)",
+    "production_model_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+    "summary_statement": "All seven findings identified during the Phase 6 independent audit have been resolved under strict regression control. X-Forwarded-For IP spoofing is eliminated via safe CIDR subnet matching and fail-closed peer verification; production reverse proxy configurations (Nginx & Caddy) with TLS 1.3 and HSTS are authored; single-worker process execution (--workers 1) is strictly enforced in code and launcher scripts; the Dataset Explorer UI now mandates in-memory admin credentials; persistent volume failures raise explicit HTTP 500 errors; dataset reset is bound to the retrain rate limit; and test suite path fragility has been eliminated."
+  },
+  "remediated_findings": [
+    {
+      "finding_id": "SEC-REAUDIT-01",
+      "severity": "HIGH",
+      "category": "CWE-345 / Abuse Prevention",
+      "title": "X-Forwarded-For Client IP Spoofing",
+      "files_modified": [
+        "backend/app/rate_limiter.py"
+      ],
+      "remediation_summary": "Defaulted TRUST_PROXY to 'false'. Introduced TRUSTED_PROXIES supporting IPv4/IPv6 addresses and CIDR subnets. Rate limiter now ignores forwarded headers unless request.client.host strictly matches the configured trusted proxy list.",
+      "verification_test": "tests/test_phase6_security.py::test_spoofed_x_forwarded_for_ignored_when_proxy_untrusted, test_trusted_proxy_forwarded_ip_accepted, test_invalid_proxy_ip_configuration_rejected_at_startup"
+    },
+    {
+      "finding_id": "SEC-REAUDIT-06",
+      "severity": "HIGH",
+      "category": "CWE-319 / Transport Security",
+      "title": "Cleartext HTTP Transport Exposure",
+      "files_created": [
+        "deploy/nginx/sentinel.conf",
+        "deploy/caddy/Caddyfile",
+        "deploy/README.md"
+      ],
+      "remediation_summary": "Engineered production reverse proxy deployment specifications for Nginx and Caddy enforcing TLS 1.3, HSTS (max-age=31536000), HTTP-to-HTTPS 301 redirection, client IP overwriting ($remote_addr), and network isolation of port 8000.",
+      "verification_test": "Configuration verification and syntax linting; documentation of ACME/Certbot provisioning without claiming live HTTPS activation prior to DNS verification."
+    },
+    {
+      "finding_id": "SEC-REAUDIT-02",
+      "severity": "MEDIUM",
+      "category": "CWE-400 / Architectural Scaling",
+      "title": "In-Memory Limiter Multi-Worker Fragmentation",
+      "files_modified": [
+        "backend/app/main.py",
+        "scripts/start_services.ps1",
+        ".env.example"
+      ],
+      "remediation_summary": "Explicitly enforced --workers 1 in start_services.ps1. Added check_worker_configuration() in main.py lifespan to fail fast if WEB_CONCURRENCY or WORKERS > 1. Documented future Redis rate limiting architecture.",
+      "verification_test": "tests/test_phase6_security.py::test_single_worker_enforced_multi_worker_rejected"
+    },
+    {
+      "finding_id": "SEC-REAUDIT-03",
+      "severity": "MEDIUM",
+      "category": "CWE-662 / State Concurrency",
+      "title": "Split-Brain Model & Threshold Inconsistency",
+      "files_modified": [
+        "backend/app/main.py",
+        "scripts/start_services.ps1"
+      ],
+      "remediation_summary": "Restricted deployment strictly to a single worker process per container/instance, eliminating split-brain concurrency for PipelineState in-memory singleton.",
+      "verification_test": "Main lifespan check enforces worker count <= 1."
+    },
+    {
+      "finding_id": "SEC-REAUDIT-05",
+      "severity": "MEDIUM",
+      "category": "CWE-285 / Operational Usability",
+      "title": "Frontend Dataset Explorer Missing Admin Credentials",
+      "files_modified": [
+        "frontend/src/pages/DatasetExplorer.tsx"
+      ],
+      "remediation_summary": "Added a password-masked Admin API Key input in DatasetExplorer.tsx. Forwards credentials to api.uploadDataset and api.resetDataset. Credentials are held in component memory only, cleared on unmount, and never written to localStorage or sessionStorage.",
+      "verification_test": "npm run build passed without errors; tests/test_phase6_security.py::test_no_admin_keys_in_browser_storage_or_frontend_bundle"
+    },
+    {
+      "finding_id": "SEC-REAUDIT-07",
+      "severity": "MEDIUM",
+      "category": "CWE-668 / Data Persistence",
+      "files_modified": [
+        "backend/app/state.py",
+        "backend/app/routes/model.py"
+      ],
+      "remediation_summary": "Modified set_threshold() to catch OSError/IOError and raise RuntimeError('Storage persistence failure...'). Route handler returns explicit HTTP 500 error reporting volume mount requirements instead of silently failing.",
+      "verification_test": "tests/test_phase6_security.py::test_persistent_storage_failure_returns_explicit_error"
+    },
+    {
+      "finding_id": "SEC-REAUDIT-04",
+      "severity": "LOW",
+      "category": "CWE-770 / Rate Limiting",
+      "title": "Missing Rate Limiter on Dataset Reset Endpoint",
+      "files_modified": [
+        "backend/app/routes/dataset.py"
+      ],
+      "remediation_summary": "Attached limiter_retrain dependency (2 requests / hour) to POST /api/dataset/reset alongside require_admin.",
+      "verification_test": "tests/test_phase6_security.py::test_dataset_reset_rate_limiting_enforcement"
+    },
+    {
+      "finding_id": "SEC-REAUDIT-08",
+      "severity": "LOW",
+      "category": "CWE-703 / Quality Assurance",
+      "files_modified": [
+        "tests/test_phase5_security.py"
+      ],
+      "remediation_summary": "Replaced relative Path('artifacts/...') with PRODUCTION_MODEL_PATH.parent / 'production_manifest.json'.",
+      "verification_test": "Full test suite executed cleanly from both project root and parent directory (83/83 passing)."
+    }
+  ],
+  "redis_architecture_roadmap": {
+    "proposed_component": "RedisSlidingWindowRateLimiter & RedisSharedState",
+    "design": "Offload rate limit sliding window timestamps to Redis sorted sets (ZADD, ZREMRANGEBYSCORE, ZCARD) using client IP as key. Threshold configurations stored in Redis key 'sentinel:threshold' and subscribed via Redis Pub/Sub so multiple worker processes synchronize state atomically.",
+    "target_release": "v2.0 Horizontal Scale Milestone"
+  },
+  "verification_matrices": {
+    "pytest_suite": {
+      "total_tests": 83,
+      "passed": 83,
+      "failed": 0,
+      "warnings": 1,
+      "test_modules": [
+        "test_api.py (13 passed)",
+        "test_data_loader.py (7 passed)",
+        "test_model.py (10 passed)",
+        "test_phase1_regression.py (8 passed)",
+        "test_phase3_production.py (10 passed)",
+        "test_phase5_security.py (12 passed)",
+        "test_phase6_security.py (10 passed)",
+        "test_pii_sanitizer.py (9 passed)",
+        "test_ui_contract.py (4 passed)"
+      ]
+    },
+    "frontend_build": {
+      "compiler": "tsc -b && vite build",
+      "status": "SUCCESS",
+      "bundle_size_kb": 290.16,
+      "errors": 0
+    }
+  }
+}
+

@@ -1,0 +1,221 @@
+{
+  "audit_metadata": {
+    "phase": "Phase 6.2: Independent Security Verification & Deployment Gate",
+    "audit_date": "2026-11-03",
+    "auditor": "Independent Lead Security & Penetration Testing Agent",
+    "target_system": "SENTINEL // Mail Threat Intelligence API",
+    "version": "1.0.0",
+    "audit_type": "AUDIT_ONLY_NO_CODE_MODIFICATION",
+    "final_verdict": "CONDITIONALLY APPROVED — SPECIFIC ACTIONS REQUIRED"
+  },
+  "executive_summary": {
+    "verdict": "CONDITIONALLY APPROVED — SPECIFIC ACTIONS REQUIRED",
+    "summary_statement": "Independent security verification confirms that all application-layer remediations from Phase 6.1 are fully implemented and verified against actual source code and runtime memory. X-Forwarded-For IP spoofing is eliminated via strict CIDR validation and fail-closed peer checks; single-worker execution (--workers 1) is strictly enforced in code and launcher scripts; dataset reset is rate-limited; frontend admin credentials are held in component memory only with unmount cleanup; and test paths are completely directory-agnostic. However, production deployment is conditionally approved pending mandatory infrastructure execution: live reverse-proxy deployment with TLS 1.3 certificate provisioning, firewall port 8000 isolation, and production secrets manager injection.",
+    "total_findings_audited": 8,
+    "findings_status": {
+      "pass": 8,
+      "fail": 0,
+      "partial": 0,
+      "not_tested": 0
+    },
+    "automated_test_suite": {
+      "project_root_exit_code": 0,
+      "project_root_tests": 83,
+      "project_root_passed": 83,
+      "parent_workspace_exit_code": 0,
+      "parent_workspace_tests": 83,
+      "parent_workspace_passed": 83,
+      "total_failures": 0,
+      "warnings": [
+        "StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead."
+      ]
+    },
+    "frontend_build": {
+      "command": "npm run build",
+      "exit_code": 0,
+      "typescript_errors": 0,
+      "bundle_size_kb": 290.16
+    },
+    "cryptographic_integrity": {
+      "production_model_sha256": "3dfd587611f1dd2fb8d57b92d861a179bf528176a61b3f871dd5d0b4f82b398b",
+      "test_dataset_sha256": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+      "status": "VERIFIED_BITWISE_EXACT_MATCH"
+    }
+  },
+  "verified_findings": [
+    {
+      "id": "SEC-REAUDIT-01",
+      "title": "X-Forwarded-For IP Spoofing & Trusted Proxy Validation",
+      "original_severity": "HIGH",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "backend/app/rate_limiter.py:19-122"
+      ],
+      "evidence": "TRUST_PROXY defaults to 'false'. parse_trusted_proxies() validates IPs and CIDR subnets using ipaddress. get_client_ip() strictly returns peer IP (request.client.host) unless the connecting peer matches TRUSTED_PROXIES. In adversarial tests, an untrusted client cycling XFF headers was blocked on the 61st request (60 allowed, 61 blocked with HTTP 429).",
+      "residual_risks": "If an operator incorrectly configures TRUSTED_PROXIES to 0.0.0.0/0, client-supplied headers would be trusted. This is mitigated by startup validation and configuration documentation.",
+      "required_remediation": "None. Application code is fully remediated."
+    },
+    {
+      "id": "SEC-REAUDIT-02",
+      "title": "Multiple-Worker Rate-Limit Inconsistency",
+      "original_severity": "MEDIUM",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "backend/app/main.py:29-45",
+        "scripts/start_services.ps1:121"
+      ],
+      "evidence": "start_services.ps1 explicitly passes '--workers 1'. check_worker_configuration() in main.py lifespan inspects WEB_CONCURRENCY, UVICORN_WORKERS, and WORKERS; if any > 1, startup raises RuntimeError and aborts. Tested in test_single_worker_enforced_multi_worker_rejected.",
+      "residual_risks": "Operators manually launching uvicorn via CLI without using start_services.ps1 or standard env vars could theoretically pass --workers > 1. Documented as unsupported for v1.0.",
+      "required_remediation": "None for v1.0. Redis-backed rate limiter roadmapped for v2.0."
+    },
+    {
+      "id": "SEC-REAUDIT-03",
+      "title": "Multiple-Worker Application State Inconsistency",
+      "original_severity": "MEDIUM",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "backend/app/main.py:29-45",
+        "backend/app/state.py:40-58"
+      ],
+      "evidence": "Single-worker enforcement guarantees only one PipelineState singleton exists in memory. Memory cannot diverge across OS process boundaries.",
+      "residual_risks": "None under single-worker execution. For horizontal scaling across multiple container instances, containers must remain stateless replicas.",
+      "required_remediation": "None for v1.0. Redis Pub/Sub state synchronization roadmapped for v2.0."
+    },
+    {
+      "id": "SEC-REAUDIT-04",
+      "title": "Dataset Reset Rate Limiting",
+      "original_severity": "LOW",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "backend/app/routes/dataset.py:100-106"
+      ],
+      "evidence": "@router.post('/dataset/reset') has dependencies=[Depends(limiter_retrain)]. Rate limiter enforces 2 requests/hour quota. 3rd reset request returns HTTP 429 with Retry-After header. Tested in test_dataset_reset_rate_limiting_enforcement.",
+      "residual_risks": "None. Shared limiter prevents retraining resource exhaustion.",
+      "required_remediation": "None."
+    },
+    {
+      "id": "SEC-REAUDIT-05",
+      "title": "Dataset Explorer Admin Authentication",
+      "original_severity": "MEDIUM",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "frontend/src/pages/DatasetExplorer.tsx:34, 40-44, 71-76, 102-106, 172-181"
+      ],
+      "evidence": "Admin API Key input added with password masking. Passed to api.uploadDataset(file, adminKey.trim()) and api.resetDataset(adminKey.trim()). Credentials stored in component state only, cleared on unmount via useEffect cleanup. No localStorage or sessionStorage usage. Tested in test_no_admin_keys_in_browser_storage_or_frontend_bundle.",
+      "residual_risks": "None. Administrative access cannot be executed unauthenticated from UI.",
+      "required_remediation": "None."
+    },
+    {
+      "id": "SEC-REAUDIT-06",
+      "title": "HTTPS & Reverse-Proxy Security",
+      "original_severity": "HIGH",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "deploy/nginx/sentinel.conf:1-85",
+        "deploy/caddy/Caddyfile:1-60",
+        "deploy/README.md:1-125"
+      ],
+      "evidence": "Static configurations verify TLS 1.3, HSTS (max-age=31536000), HTTP-to-HTTPS redirect, client IP sanitization ($remote_addr), and backend loopback binding (127.0.0.1:8000). Distinct from live TLS: live TLS is explicitly marked INACTIVE / PENDING DNS & CERT PROVISIONING.",
+      "residual_risks": "Cleartext HTTP risk remains if an operator deploys Uvicorn directly without the fronting reverse proxy.",
+      "required_remediation": "Mandatory operational execution of Gate 1 and Gate 2 before public traffic."
+    },
+    {
+      "id": "SEC-REAUDIT-07",
+      "title": "Persistent Threshold Storage",
+      "original_severity": "MEDIUM",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "backend/app/state.py:157-164",
+        "backend/app/routes/model.py:58-60"
+      ],
+      "evidence": "state.py catches (OSError, IOError) during set_threshold() and raises RuntimeError('Storage persistence failure...'). model.py catches RuntimeError and returns HTTP 500 with explicit operator guidance. Survived simulated cold restart in test_threshold_disk_persistence and verified error handling in test_persistent_storage_failure_returns_explicit_error.",
+      "residual_risks": "In stateless container clouds without persistent volume claims, threshold customizations revert on container replacement.",
+      "required_remediation": "Ensure persistent volume mount for artifacts/ in production container manifests."
+    },
+    {
+      "id": "SEC-REAUDIT-08",
+      "title": "Working-Directory-Independent Test Paths",
+      "original_severity": "LOW",
+      "verification_result": "PASS",
+      "files_and_lines": [
+        "tests/test_phase5_security.py:276"
+      ],
+      "evidence": "Path('artifacts/...') replaced with PRODUCTION_MODEL_PATH.parent / 'production_manifest.json'. Full test suite runs with 100% pass rate from both email-spam-detector/ and parent EMAIL SPAM DETECTION/ directories.",
+      "residual_risks": "None.",
+      "required_remediation": "None."
+    }
+  ],
+  "adversarial_proxy_results": {
+    "trust_proxy_default": {
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    "direct_connection_ip": {
+      "input_peer": "198.51.100.25",
+      "resolved_ip": "198.51.100.25",
+      "status": "PASS"
+    },
+    "untrusted_peer_xff_rotation": {
+      "attempted_requests": 70,
+      "allowed_requests": 60,
+      "blocked_at_request": 61,
+      "status": "PASS"
+    },
+    "trusted_peer_forwarding": {
+      "trusted_proxy": "10.1.1.1",
+      "forwarded_client_ip": "198.51.100.77",
+      "resolved_client_ip": "198.51.100.77",
+      "status": "PASS"
+    },
+    "ipv6_handling": {
+      "peer_ipv6": "2001:db8::1",
+      "forwarded_ipv6": "2001:db8:1234::beef",
+      "resolved_ip": "2001:db8:1234::beef",
+      "status": "PASS"
+    },
+    "malformed_and_empty_xff": {
+      "empty_header_result": "Fallback to peer IP",
+      "malformed_header_result": "Fallback to peer IP",
+      "partial_valid_header_result": "Safely extracted first valid IP",
+      "status": "PASS"
+    },
+    "startup_proxy_config_validation": {
+      "malformed_config_raised_error": true,
+      "status": "PASS"
+    }
+  },
+  "deployment_gates": [
+    {
+      "gate_id": "GATE-01",
+      "name": "Reverse Proxy Deployment",
+      "status": "PENDING_OPERATOR_ACTION",
+      "description": "Deploy Caddy or Nginx using deploy/ configuration templates."
+    },
+    {
+      "gate_id": "GATE-02",
+      "name": "TLS 1.3 Certificate Provisioning",
+      "status": "PENDING_OPERATOR_ACTION",
+      "description": "Bind public DNS FQDN and provision certificate via Certbot or ACME."
+    },
+    {
+      "gate_id": "GATE-03",
+      "name": "Firewall Network Isolation",
+      "status": "PENDING_OPERATOR_ACTION",
+      "description": "Verify port 8000 is blocked from external networks via UFW/security groups."
+    },
+    {
+      "gate_id": "GATE-04",
+      "name": "Production Secret Injection",
+      "status": "PENDING_OPERATOR_ACTION",
+      "description": "Inject cryptographically random 256-bit key into SENTINEL_ADMIN_KEY."
+    },
+    {
+      "gate_id": "GATE-05",
+      "name": "Persistent Storage Volume Mount",
+      "status": "PENDING_OPERATOR_ACTION",
+      "description": "Mount persistent storage volume to /app/artifacts/ if running in container."
+    }
+  ]
+}
+

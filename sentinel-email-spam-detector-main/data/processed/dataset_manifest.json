@@ -1,0 +1,85 @@
+{
+  "total_records": 2555,
+  "duplicates_filtered": 0,
+  "conflicts_filtered": 0,
+  "quarantined_records_count": 0,
+  "group_aware_clustering": {
+    "total_records": 2555,
+    "total_clusters": 2053,
+    "multi_item_clusters_count": 224,
+    "records_in_multi_item_clusters": 726,
+    "similarity_threshold": 0.7,
+    "high_similarity_pairs_connected": 1343,
+    "top_cluster_sizes": [
+      32,
+      20,
+      18,
+      13,
+      12,
+      11,
+      11,
+      10,
+      10,
+      8
+    ]
+  },
+  "splits": {
+    "train": {
+      "count": 1789,
+      "spam": 893,
+      "ham": 896,
+      "groups_count": 1287
+    },
+    "val": {
+      "count": 383,
+      "spam": 191,
+      "ham": 192,
+      "groups_count": 383
+    },
+    "test": {
+      "count": 383,
+      "spam": 191,
+      "ham": 192,
+      "groups_count": 383
+    }
+  },
+  "category_distribution": {
+    "spam_enron": 748,
+    "business_enron": 736,
+    "general_ham_spamassassin": 498,
+    "spam_spamassassin": 480,
+    "baseline_legacy": 80,
+    "multilingual_phishing": 2,
+    "credential_phishing": 2,
+    "transactional_billing": 2,
+    "internal_business": 2,
+    "multilingual_business": 2,
+    "wire_invoice_fraud": 2,
+    "marketing_promotional": 1
+  },
+  "source_distribution": {
+    "enron_spam_aueb": 1484,
+    "spamassassin_public_corpus": 978,
+    "curated_baseline": 80,
+    "curated_modern": 13
+  },
+  "language_distribution": {
+    "en": 2551,
+    "es": 2,
+    "de": 2
+  },
+  "sha256_checksums": {
+    "train_unified.csv": "5f4e1e3672614d9be37b25f12bf92db4559f28b9d4ad37828e95a33a63f59674",
+    "val_unified.csv": "796bfef64aa9c849e337244f45f2a5b4a77b1bdaffe4a429f875ab3ea8a20019",
+    "test_unified.csv": "b5b54402b37ed89fcba8f38a16d901bb678f4426b9b67aa1f81f6d760b517b8a",
+    "all_unified.csv": "5206a56cd24d4141daba1c28c36e704210eb6fd9ef405249efdc28bb1556e3cc",
+    "quarantined_records.csv": "94acea18c564aeed3b6896f4c999fa2e4a69eb0f373d2ec0e6483db46bdaf86a"
+  },
+  "exported_files": {
+    "train": "C:\\Users\\bhavs\\OneDrive\\Desktop\\Project\\EMAIL SPAM DETECTION\\email-spam-detector\\data\\processed\\train_unified.csv",
+    "val": "C:\\Users\\bhavs\\OneDrive\\Desktop\\Project\\EMAIL SPAM DETECTION\\email-spam-detector\\data\\processed\\val_unified.csv",
+    "test": "C:\\Users\\bhavs\\OneDrive\\Desktop\\Project\\EMAIL SPAM DETECTION\\email-spam-detector\\data\\processed\\test_unified.csv",
+    "all": "C:\\Users\\bhavs\\OneDrive\\Desktop\\Project\\EMAIL SPAM DETECTION\\email-spam-detector\\data\\processed\\all_unified.csv",
+    "quarantined": "C:\\Users\\bhavs\\OneDrive\\Desktop\\Project\\EMAIL SPAM DETECTION\\email-spam-detector\\data\\processed\\quarantined_records.csv"
+  }
+}

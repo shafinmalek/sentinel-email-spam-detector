@@ -1,0 +1,10 @@
+{
+  "status": "PASSED_ZERO_LEAKAGE",
+  "threshold": 0.7,
+  "test_train_pairs_above_threshold": 0,
+  "val_train_pairs_above_threshold": 0,
+  "val_test_pairs_above_threshold": 0,
+  "exact_hash_train_val": 0,
+  "exact_hash_train_test": 0,
+  "exact_hash_val_test": 0
+}
